@@ -1,0 +1,22 @@
+# Files the Vercel CLI must not upload.
+
+# Local reference material
+design-reference
+docs
+
+# Secrets: set these in the Vercel dashboard instead
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets
+
+# Rebuilt on Vercel, or local only
+node_modules
+.next
+coverage
+*.tsbuildinfo
+*.log
+.claude
