@@ -1,0 +1,546 @@
+/* ===========================================================
+   Landing sections below the hero, in the hero's language:
+   heavy italic chrome headings, a spaced plain eyebrow, blade
+   buttons and angular steel panels. No pills, glows or dashed
+   placeholders.
+   =========================================================== */
+
+/* ---- Section heading ------------------------------------------- */
+
+.sec {
+  position: relative;
+  padding-block: clamp(5rem, 10vw, 8rem);
+}
+
+.sec-head {
+  max-width: 46rem;
+}
+.sec-head--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.sec-eyebrow {
+  display: block;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--light-grey);
+}
+.sec-head--center .sec-eyebrow {
+  /* Letter-spacing trails the last glyph; this re-centres the line. */
+  margin-right: -0.36em;
+}
+
+/* Exo 2 black italic in brushed chrome with the hero's orange rim. */
+.sec-title {
+  margin-top: 0.9rem;
+  font-family: var(--font-title), var(--font-display), sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(2.1rem, 5.4vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #eef0f3 30%, #b9bec7 52%, #7c828d 58%, #d9dce1 82%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(-1.5px 1.5px 0 rgba(255, 107, 26, 0.8)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7));
+  /* Italic overhang would be clipped by background-clip. */
+  padding-right: 0.08em;
+}
+.sec-title em {
+  font-style: inherit;
+  background: linear-gradient(180deg, #ffb06b 0%, var(--orange) 55%, #d9480a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sec-title--sm {
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+}
+
+.sec-lede {
+  margin-top: 1.25rem;
+  max-width: 36rem;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--light-grey);
+}
+.sec-head--center .sec-lede {
+  margin-inline: auto;
+}
+
+/* ---- Angular steel panel ----------------------------------------- */
+/* Two corners cut, as on the hero title frame. The outer box is the
+   edge colour; ::before paints the face 1px inside it. */
+
+.panel {
+  --cut: 18px;
+  --edge: rgba(201, 204, 211, 0.16);
+  --face: linear-gradient(160deg, #1a1d24 0%, #111318 100%);
+  position: relative;
+  isolation: isolate;
+  background: var(--edge);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  transition: background-color 0.3s ease;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--face);
+  clip-path: inherit;
+}
+.panel--hot {
+  --edge: rgba(255, 107, 26, 0.7);
+  --face: linear-gradient(160deg, #221812 0%, #121318 55%);
+}
+.panel--hover:hover {
+  --edge: rgba(255, 107, 26, 0.6);
+}
+
+/* Small orange slab, the mark under ARENA in the hero title. */
+.slab {
+  display: inline-block;
+  width: 2.25rem;
+  height: 0.45rem;
+  background: var(--orange);
+  transform: skewX(-30deg);
+}
+
+/* Angled label (replaces pill badges) */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  font-family: var(--font-title), var(--font-body), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--orange);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+/* Numerals and small caps used in stats and dates */
+.num {
+  font-family: var(--font-title), var(--font-display), sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.9;
+  color: #fff;
+}
+.label {
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-grey);
+}
+
+/* Paired call-to-action row */
+.sec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.6rem;
+}
+.sec-head--center + .sec-actions,
+.sec-actions--center {
+  justify-content: center;
+}
+@media (max-width: 639px) {
+  .sec-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sec-actions .btn-blade {
+    width: 100%;
+  }
+}
+
+/* ---- Countdown -------------------------------------------------- */
+
+.cd-band {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+  background: linear-gradient(180deg, #0b0c10 0%, #101217 100%);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.cd-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+.cd-unit {
+  padding: clamp(0.9rem, 2vw, 1.4rem) 0.5rem;
+  text-align: center;
+}
+.cd-unit .num {
+  display: flex;
+  height: 1em;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(2.2rem, 6vw, 4.2rem);
+}
+.cd-unit .label {
+  display: block;
+  margin-top: 0.7rem;
+}
+.cd-facts {
+  display: grid;
+  gap: 1.25rem;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .cd-facts {
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    gap: 3.5rem;
+  }
+}
+.cd-facts dd {
+  margin-top: 0.4rem;
+  font-family: var(--font-title), var(--font-body), sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+/* ---- Category switch (two blades) --------------------------------- */
+
+.switch {
+  display: inline-flex;
+  gap: 0.75rem;
+}
+.switch__btn {
+  position: relative;
+  isolation: isolate;
+  min-width: 9.5rem;
+  padding: 0.75rem 1.75rem;
+  font-family: var(--font-title), var(--font-body), sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--light-grey);
+  transition: color 0.25s ease;
+}
+.switch__btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1.5px solid rgba(245, 245, 242, 0.35);
+  border-radius: 3px;
+  background: rgba(11, 12, 16, 0.6);
+  transform: skewX(-16deg);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+.switch__btn:hover {
+  color: #fff;
+}
+.switch__btn:hover::before {
+  border-color: var(--orange);
+}
+.switch__btn[aria-selected="true"] {
+  color: #fff;
+}
+.switch__btn[aria-selected="true"]::before {
+  border-color: transparent;
+  background: linear-gradient(120deg, #ff7a26 0%, #f45d0e 50%, #d9480a 100%);
+}
+.switch__btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 5px;
+}
+
+/* Checklist with a small orange slash in place of a bullet */
+.ticks li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+.ticks li + li {
+  margin-top: 0.9rem;
+}
+.ticks li::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.45em;
+  width: 0.35rem;
+  height: 0.8rem;
+  background: var(--orange);
+  transform: skewX(-24deg);
+}
+
+/* ---- Timeline: dates down the page on an S-shaped track ---------- */
+
+.tl-course {
+  position: relative;
+}
+
+.tl-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tl-path {
+  fill: none;
+  stroke: rgba(201, 204, 211, 0.16);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tl-path--lit {
+  stroke: var(--orange);
+}
+
+.tl-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Each gap holds one S-bend of the track. */
+  gap: clamp(7rem, 14vw, 13rem);
+}
+
+/* Each date: its station on the track, the text beside it, and on wide
+   screens the large date on the far side. Right-hand rows run mirrored. */
+.tl-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 2.5rem);
+}
+.tl-row[data-side="right"] {
+  flex-direction: row-reverse;
+}
+/* The final: podium in the middle, text under it. */
+.tl-row[data-side="center"] {
+  flex-direction: column;
+  text-align: center;
+}
+
+/* The station. Its centre is where the track passes, and the track is
+   drawn under it. */
+.tl-art {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: clamp(120px, 25vw, 320px);
+}
+.tl-row:nth-child(3) .tl-art {
+  width: clamp(96px, 16vw, 210px);
+}
+.tl-row[data-final] .tl-art {
+  width: clamp(230px, 34vw, 440px);
+}
+.tl-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.6));
+  transition: filter 0.6s ease;
+}
+/* Stations not yet reached stay dim. */
+.tl-row[data-reached="false"] .tl-art img {
+  filter: grayscale(0.85) brightness(0.55) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.6));
+}
+
+.tl-card {
+  --cut: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 26rem;
+  padding: 1rem 1.1rem;
+  transition: background-color 0.3s ease;
+}
+@media (min-width: 640px) {
+  .tl-card {
+    padding: 1.4rem 1.6rem;
+  }
+}
+.tl-row[data-current="true"] .tl-card {
+  --edge: var(--orange);
+}
+.tl-row[data-final] .tl-card {
+  max-width: 34rem;
+}
+.tl-row[data-final] .tl-meta {
+  justify-content: center;
+}
+
+.tl-title {
+  font-size: 1.05rem;
+}
+@media (min-width: 640px) {
+  .tl-title {
+    font-size: 1.5rem;
+  }
+}
+.tl-row[data-final] .tl-title {
+  font-size: 1.75rem;
+}
+@media (min-width: 640px) {
+  .tl-row[data-final] .tl-title {
+    font-size: 2.4rem;
+  }
+}
+
+/* Large date on the far side (wide screens only) */
+.tl-bigdate {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .tl-bigdate {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: clamp(2.8rem, 4.5vw, 4.5rem);
+    text-transform: uppercase;
+    color: #2a2e37;
+    transition: color 0.5s ease;
+  }
+  .tl-row[data-side="right"] .tl-bigdate {
+    margin-left: 0;
+    margin-right: auto;
+    align-items: flex-start;
+  }
+  .tl-bigdate small {
+    margin-top: 0.4rem;
+    font-size: 0.32em;
+    letter-spacing: 0.2em;
+  }
+  .tl-row[data-reached="true"] .tl-bigdate {
+    color: #c9ccd3;
+  }
+  .tl-row[data-current="true"] .tl-bigdate {
+    color: var(--orange);
+  }
+}
+
+/* Wide screens: the course is held to a narrower column in the middle, so
+   each bend crosses less of the screen and the stations sit closer. */
+@media (min-width: 1024px) {
+  .tl-course {
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+  .tl-row {
+    gap: 2.25rem;
+  }
+  .tl-art {
+    width: 280px;
+  }
+  .tl-row:nth-child(3) .tl-art {
+    width: 190px;
+  }
+  .tl-row[data-final] .tl-art {
+    width: 420px;
+  }
+  .tl-card {
+    max-width: 23.5rem;
+  }
+}
+
+/* The robot on the track; position and heading set by Timeline.tsx */
+.tl-bot {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  width: clamp(52px, 4.8vw, 72px);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7));
+  will-change: transform;
+}
+.tl-bot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ---- Sponsor slots --------------------------------------------- */
+
+.slot {
+  display: grid;
+  place-items: center;
+  height: 5rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-grey);
+  --cut: 12px;
+  --edge: rgba(201, 204, 211, 0.1);
+  --face: #12141a;
+}
+
+/* ---- Register --------------------------------------------------- */
+
+.rg-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.rg-scene img {
+  object-fit: cover;
+  object-position: center 70%;
+}
+.rg-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #0b0c10 0%, rgba(11, 12, 16, 0.55) 30%, rgba(11, 12, 16, 0.55) 70%, #0b0c10 100%),
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(11, 12, 16, 0.35), rgba(11, 12, 16, 0.85));
+}
+
+/* ---- Footer ----------------------------------------------------- */
+
+.ft-social {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-family: var(--font-title), var(--font-body), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--light-grey);
+  transition: color 0.25s ease;
+}
+.ft-social::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1.5px solid rgba(245, 245, 242, 0.25);
+  border-radius: 3px;
+  transform: skewX(-12deg);
+  transition: border-color 0.25s ease;
+}
+.ft-social:hover {
+  color: var(--orange);
+}
+.ft-social:hover::before {
+  border-color: var(--orange);
+}

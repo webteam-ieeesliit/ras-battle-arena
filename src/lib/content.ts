@@ -32,20 +32,14 @@ export type Milestone = {
 
 export const TIMELINE: Milestone[] = [
   {
-    date: "16 Dec 2026",
-    title: "Announcement",
-    body: "Battle Arena goes public. Rules, categories and the arena spec drop together.",
-    status: "done",
-  },
-  {
     date: "4 Jan 2027",
-    title: "Registration Opens",
+    title: "Registration Open",
     body: "Lock in your team for the School or University category. Places are limited.",
     status: "next",
   },
   {
     date: "27 Jan 2027",
-    title: "Registration Closes",
+    title: "Registration Close",
     body: "Final call. Brackets are drawn from the approved teams the moment entries close.",
     status: "upcoming",
   },
@@ -57,7 +51,7 @@ export const TIMELINE: Milestone[] = [
   },
   {
     date: "30 May 2027",
-    title: "The Final Battle",
+    title: "Final Battle",
     body: "The headline event. Format and categories to be announced.",
     status: "upcoming",
   },
@@ -161,9 +155,38 @@ export const COMMITTEE: CommitteeMember[] = [
 ];
 
 export const NAV_LINKS = [
-  { href: "#event", label: "Event" },
-  { href: "#categories", label: "Categories" },
+  { href: "#top", label: "Home" },
+  { href: "#categories", label: "Competitions" },
   { href: "#timeline", label: "Timeline" },
   { href: "#sponsors", label: "Sponsors" },
   { href: "#committee", label: "Committee" },
+  { href: "#contact", label: "Contact" },
 ] as const;
+
+/**
+ * Hero copy, the two event banners and the scroll-scrubbed battle video.
+ */
+export const HERO = {
+  eyebrow: "IEEE RAS SLIIT Presents",
+  /** Shown as two lines, as in the design. */
+  description: [
+    "A robotics combat event series by",
+    "IEEE RAS Student Branch Chapter at SLIIT.",
+  ],
+  primaryCta: { label: "Register for Mini Battle", href: "#register" },
+  secondaryCta: { label: "Explore Competitions", href: "#categories" },
+  /**
+   * The robot fight, played frame by frame on a canvas as the visitor
+   * scrolls. The source PNGs live in public/hero-video-frames; `npm run
+   * frames` turns them into the WebP sets and manifest.json under `base`.
+   */
+  frames: {
+    base: "/hero-frames",
+    /**
+     * Frame numbers (1-based, as in the source file names) for the fight's
+     * key moments, so the lighting reacts on the real collision. Update them
+     * if the sequence is replaced.
+     */
+    impactFrame: 32,
+  },
+} as const;

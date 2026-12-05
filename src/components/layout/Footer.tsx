@@ -10,11 +10,7 @@ const SOCIALS = [
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-white/8 pt-16">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange/50 to-transparent"
-      />
+    <footer id="contact" className="relative border-t border-white/10 bg-[#0d0f13] pt-16">
 
       <div className="shell">
         <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
@@ -34,10 +30,8 @@ export default function Footer() {
           </div>
 
           <div className="lg:justify-self-center">
-            <span className="block text-[0.62rem] uppercase tracking-[0.24em] text-muted-grey">
-              Co-organized by
-            </span>
-            <div className="mt-4 inline-block rounded-xl bg-off-white px-5 py-3.5">
+            <span className="label block">Co-organized by</span>
+            <div className="mt-4 inline-block bg-off-white px-5 py-3.5 [clip-path:polygon(10px_0,100%_0,100%_calc(100%-10px),calc(100%-10px)_100%,0_100%,0_10px)]">
               <Image
                 src="/assets/logos/partners-lockup.png"
                 alt="SLIIT IEEE Student Branch — a student chapter of IEEE Robotics & Automation Society"
@@ -50,9 +44,7 @@ export default function Footer() {
           </div>
 
           <div className="lg:justify-self-end">
-            <span className="block text-[0.62rem] uppercase tracking-[0.24em] text-muted-grey">
-              Contact
-            </span>
+            <span className="label block">Contact</span>
             <div className="mt-4 flex flex-col gap-2">
               {EVENT.emails.map((email) => (
                 <a
@@ -71,7 +63,7 @@ export default function Footer() {
                   key={s.label}
                   href={s.href}
                   aria-label={s.label}
-                  className="grid h-10 w-10 place-items-center rounded-full border border-white/12 text-xs font-bold uppercase text-muted-grey transition-colors hover:border-orange hover:text-orange"
+                  className="ft-social"
                 >
                   {s.glyph}
                 </a>
@@ -80,7 +72,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-3 border-t border-white/8 py-7 text-center sm:flex-row sm:justify-between sm:text-left">
+        <div className="flex flex-col items-center gap-3 border-t border-white/10 py-7 text-center sm:flex-row sm:justify-between sm:text-left">
           <p className="text-xs text-muted-grey">
             © 2026–2027 IEEE RAS SLIIT Student Branch Chapter
           </p>

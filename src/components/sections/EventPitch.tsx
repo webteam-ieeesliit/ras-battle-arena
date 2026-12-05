@@ -2,8 +2,8 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { gsap, useGSAP, reveal, splitWords, prefersReducedMotion } from "@/lib/gsap";
-import StarButton from "@/components/ui/StarButton";
+import { gsap, useGSAP, reveal, prefersReducedMotion } from "@/lib/gsap";
+import ArrowIcon from "@/components/ui/ArrowIcon";
 
 export default function EventPitch() {
   const root = useRef<HTMLElement>(null);
@@ -11,15 +11,20 @@ export default function EventPitch() {
 
   useGSAP(
     () => {
-      const words = splitWords(heading.current!);
+      // Heading wiped in left to right, as the hero title is.
       if (!prefersReducedMotion()) {
-        gsap.from(words, {
-          yPercent: 110,
-          duration: 0.9,
-          ease: "power3.out",
-          stagger: 0.08,
-          scrollTrigger: { trigger: heading.current, start: "top 85%" },
-        });
+        gsap.fromTo(
+          heading.current,
+          { clipPath: "inset(-20% 100% -20% -5%)", x: -24 },
+          {
+            clipPath: "inset(-20% -5% -20% -5%)",
+            x: 0,
+            duration: 0.9,
+            ease: "power4.inOut",
+            clearProps: "clipPath",
+            scrollTrigger: { trigger: heading.current, start: "top 85%" },
+          }
+        );
       }
 
       reveal(".pitch-reveal", {
@@ -54,102 +59,91 @@ export default function EventPitch() {
   );
 
   return (
-    <section ref={root} id="event" className="relative overflow-hidden pb-24 pt-[68vw] sm:pb-32 md:pt-32">
-      {/* Arena photo, darkened so the copy stays readable. On phones it is a
-          banner showing both robots; from md up it fills the section. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/3] md:bottom-0 md:aspect-auto"
-      >
-        <Image
-          src="/assets/images/backgrounds/arena-sparks.jpg"
-          alt=""
-          fill
-          loading="eager"
-          sizes="100vw"
-          className="object-cover object-[41%_center] md:object-[60%_center]"
-        />
-        <div className="absolute inset-0 hidden bg-abyss/70 md:block" />
-        <div className="absolute inset-0 bg-gradient-to-b from-abyss/60 via-transparent via-60% to-abyss md:from-abyss md:via-50%" />
+    <section ref={root} id="event" className="relative overflow-clip py-24 sm:py-32">
+      {/* Arena photo behind the whole section, darkened so the copy stays
+          readable. From md up it fills the section, its dark left side behind
+          the copy. On phones the section is far taller than the screen, so the
+          photo is held to one screen and stays put while the copy scrolls
+          over it, keeping the ring in view rather than a stretched blur. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="sticky top-0 h-[100svh] md:absolute md:inset-0 md:h-auto">
+          <Image
+            src="/assets/images/backgrounds/background-1.png"
+            alt=""
+            fill
+            loading="eager"
+            sizes="100vw"
+            className="object-cover object-[76%_center] md:object-[65%_center]"
+          />
+          {/* Phones: dark behind the copy at the top, the ring left clear below */}
+          <div className="absolute inset-0 bg-gradient-to-b from-abyss/90 via-abyss/60 via-45% to-abyss/25 md:hidden" />
+          <div className="absolute inset-0 hidden bg-abyss/60 md:block" />
+          <div className="absolute inset-0 hidden bg-gradient-to-b from-abyss via-transparent via-50% to-abyss md:block" />
+        </div>
+        {/* Section edges fade into the page */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-abyss to-transparent md:hidden" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-abyss to-transparent md:hidden" />
       </div>
 
       <div className="shell relative grid gap-14 lg:grid-cols-[1.05fr_1fr] lg:items-center">
         <div>
-          <h2
-            ref={heading}
-            className="font-display text-[clamp(2rem,5.2vw,3.6rem)] leading-[1.02] text-chrome"
-          >
-            WHAT IS BATTLE ARENA?
+          <span className="pitch-reveal sec-eyebrow">The event</span>
+          <h2 ref={heading} className="sec-title">
+            What is Battle <em>Arena?</em>
           </h2>
 
-          <p className="pitch-reveal mt-7 max-w-xl text-base leading-relaxed text-light-grey sm:text-lg">
-            Battle Arena is the robot-combat series run by the IEEE RAS Student Branch
-            Chapter at SLIIT. It opens with the{" "}
-            <strong className="font-semibold text-off-white">Mini Battle</strong> — a sumo
-            duel fought inside a circular ring, where two bots push, lift and out-drive each
-            other until one is forced out.
+          <p className="pitch-reveal sec-lede">
+            Battle Arena is a robotics combat event series organized by the IEEE Robotics and
+            Automation Society (RAS), Student Branch Chapter of SLIIT.
           </p>
-          <p className="pitch-reveal mt-4 max-w-xl text-base leading-relaxed text-light-grey sm:text-lg">
-            School and University teams run their own brackets to their own champion. Build
-            it, test it, then prove it in the circle.
+          <p className="pitch-reveal sec-lede !mt-4">
+            Bringing together school and university students, the event challenges
+            participants to design, build and compete with robots in an exciting combat
+            environment.
+          </p>
+          <p className="pitch-reveal sec-lede !mt-4">
+            From the <strong className="font-semibold text-off-white">Mini Battle</strong> to
+            the headline <strong className="font-semibold text-off-white">Final Battle</strong>,
+            participants get the opportunity to put their skills, creativity and
+            problem-solving abilities to the test.
           </p>
 
-          <div className="pitch-reveal mt-9">
-            <StarButton href="#categories">
+          <div className="pitch-reveal sec-actions mt-9">
+            <a href="#categories" className="btn-blade btn-blade--outline">
               Check Eligibility
-              <span aria-hidden>→</span>
-            </StarButton>
+              <ArrowIcon />
+            </a>
           </div>
         </div>
 
-        {/* Bento */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="card-bento pitch-reveal p-7">
-            <span
-              data-count="2"
-              className="block font-display text-5xl leading-none text-off-white"
-            >
+        {/* Key facts */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="pitch-reveal panel p-5 sm:p-7">
+            <span data-count="2" className="num block text-5xl sm:text-6xl">
               0
             </span>
-            <span className="mt-3 block font-semibold text-off-white">Categories</span>
-            <span className="mt-1 block text-xs uppercase tracking-[0.16em] text-muted-grey">
-              School and University
-            </span>
+            <span className="mt-4 block font-semibold text-off-white">Categories</span>
+            <span className="label mt-1.5 block">School and University</span>
           </div>
 
-          <div className="card-bento pitch-reveal p-7">
-            <span className="flex items-baseline gap-1">
-              <span
-                data-count="1.5"
-                data-decimals="1"
-                className="font-display text-5xl leading-none text-amber"
-              >
+          <div className="pitch-reveal panel p-5 sm:p-7">
+            <span className="num flex items-baseline gap-1 text-5xl sm:text-6xl">
+              <span data-count="1.5" data-decimals="1">
                 0
               </span>
-              <span className="font-display text-2xl text-amber">kg</span>
+              <span className="text-2xl text-orange sm:text-3xl">kg</span>
             </span>
-            <span className="mt-3 block font-semibold text-off-white">Mini Class</span>
-            <span className="mt-1 block text-xs uppercase tracking-[0.16em] text-muted-grey">
-              Maximum robot weight
-            </span>
+            <span className="mt-4 block font-semibold text-off-white">Mini Class</span>
+            <span className="label mt-1.5 block">Maximum robot weight</span>
           </div>
 
-          <div className="card-bento card-bento--hot pitch-reveal p-7 sm:col-span-2">
-            <div className="flex items-start justify-between gap-6">
-              <div>
-                <span className="font-display text-3xl leading-none text-chrome sm:text-4xl">
-                  SUMO FORMAT
-                </span>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-light-grey">
-                  Two bots enter a circular ring. Force your opponent out to take the round.
-                  No projectiles, no fire — just drive, grip and leverage.
-                </p>
-              </div>
-              <div
-                aria-hidden
-                className="ring-motif hidden h-20 w-20 shrink-0 rounded-full border border-orange/30 sm:block"
-              />
-            </div>
+          <div className="pitch-reveal panel panel--hot col-span-2 p-5 sm:p-7">
+            <span className="slab" aria-hidden />
+            <h3 className="sec-title sec-title--sm mt-4">Sumo format</h3>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-light-grey">
+              Two bots enter a circular ring. Force your opponent out to take the round. No
+              projectiles, no fire: just drive, grip and leverage.
+            </p>
           </div>
         </div>
       </div>

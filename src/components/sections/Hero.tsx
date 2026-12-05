@@ -1,128 +1,152 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { gsap, useGSAP, splitWords, prefersReducedMotion } from "@/lib/gsap";
-import { EVENT } from "@/lib/content";
-import StarButton from "@/components/ui/StarButton";
+import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { HERO } from "@/lib/content";
+import EmberField, { type EmberControl } from "@/components/sections/hero/EmberField";
+import HeroFrames, { FRAME_COUNT, type FramesStatus } from "@/components/sections/hero/HeroFrames";
+import type { FramePlayer } from "@/components/sections/hero/framePlayer";
 
+/**
+ * How far the hero scrolls (as a share of its own height) while the battle
+ * plays. The fight is over before the arena leaves the screen, so it is seen
+ * in full without holding the visitor back.
+ */
+const PLAY_DISTANCE = 0.85;
+
+/**
+ * The cinematic hero. Built in independent layers, back to front:
+ *
+ *   .hero-bg            dark base shown until the first frame decodes
+ *   .hero-frames        the robot battle, an image sequence on a canvas
+ *   .hero-stage         lighting that reacts to the fight (ring glow, flash)
+ *   .hero-smoke-layer   drifting smoke
+ *   .hero-embers        canvas sparks (EmberField)
+ *   .hero-vignette      grading
+ *   .hero-content       copy and calls to action
+ *   .hero-cue-wrap      scroll indicator
+ *
+ * Two GSAP timelines drive it:
+ *   1. The entrance, played once on load.
+ *   2. A scrubbed scroll timeline. There is no pin: the page scrolls on as
+ *      normal and the battle frames play while the hero passes by. The copy
+ *      scrolls with the page and is not animated away.
+ * Lenis (SmoothScroll) feeds ScrollTrigger, so the frames follow the
+ * smoothed scroll position.
+ */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  const line1 = useRef<HTMLSpanElement>(null);
-  const line2 = useRef<HTMLSpanElement>(null);
-  const bot = useRef<HTMLDivElement>(null);
-  const ring = useRef<HTMLDivElement>(null);
+  const embers = useRef<EmberControl>({ intensity: 1 });
+  const player = useRef<FramePlayer | null>(null);
+  const [frames, setFrames] = useState<FramesStatus>("loading");
 
   useGSAP(
     () => {
-      const words = [
-        ...splitWords(line1.current!),
-        ...splitWords(line2.current!),
-      ];
-
-      // Reduced motion: show the hero as it ends up, skip the whole overture.
       if (prefersReducedMotion()) {
-        gsap.set([".hero-eyebrow", ".hero-tagline", ".hero-pitch", ".hero-actions"], {
-          opacity: 1,
-          y: 0,
-        });
+        // Show the finished composition, still.
+        gsap.set(".pre-reveal", { opacity: 1 });
+        gsap.set(".hero-desc, .hero-cue", { y: 0 });
         return;
       }
 
+      // ---------------------------------------------------------------
+      // 1. Entrance (about 1.6s, buttons usable after ~1.2s)
+      // ---------------------------------------------------------------
+      // Read before the entrance overrides it inline.
+      const eyebrow = root.current!.querySelector<HTMLElement>(".hero-eyebrow");
+      const eyebrowSpacing = eyebrow ? getComputedStyle(eyebrow).letterSpacing : "0.42em";
+
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-      tl.from(ring.current, {
-        scale: 0.65,
-        opacity: 0,
-        rotate: -25,
-        duration: 1.6,
-        ease: "power2.out",
-      })
-        .from(
-          ".hero-wordmark",
-          { opacity: 0, scale: 1.18, duration: 1.4 },
-          "-=1.3"
+      tl
+        .to(".hero-bg", { opacity: 1, duration: 0.4, ease: "power1.out" }, 0)
+        .fromTo(
+          ".hero-frames",
+          { opacity: 0, filter: "brightness(0.25)" },
+          { opacity: 1, filter: "brightness(1)", duration: 1, ease: "power2.out", clearProps: "filter" },
+          0
         )
-        .to(".hero-eyebrow", { opacity: 1, y: 0, duration: 0.6 }, "-=1.0")
-        // The headline rises word by word out of its own mask.
-        .from(words, { yPercent: 115, duration: 1, stagger: 0.07 }, "-=0.75")
-        .to(".hero-tagline", { opacity: 1, y: 0, duration: 0.6 }, "-=0.5")
-        .to(".hero-pitch", { opacity: 1, y: 0, duration: 0.7 }, "-=0.4")
-        .to(".hero-actions", { opacity: 1, y: 0, duration: 0.7 }, "-=0.45")
-        .from(
-          bot.current,
-          { yPercent: 18, opacity: 0, scale: 0.92, duration: 1.3, ease: "back.out(1.2)" },
-          "-=1.1"
-        );
+        .to(".hero-smoke", { opacity: 1, duration: 1, stagger: 0.08, ease: "power1.out" }, 0.2)
+        .fromTo(
+          ".hero-eyebrow",
+          { opacity: 0, letterSpacing: "0.8em" },
+          // Settles on the stylesheet's spacing (tighter on phones).
+          { opacity: 1, letterSpacing: eyebrowSpacing, duration: 0.6, clearProps: "letterSpacing" },
+          0.3
+        )
+        // The title art is wiped in left to right, then settles from a slight zoom
+        .fromTo(
+          ".hero-title__art",
+          { opacity: 1, scale: 1.06, clipPath: "inset(-10% 100% -10% -10%)" },
+          { scale: 1, clipPath: "inset(-10% -10% -10% -10%)", duration: 0.8, ease: "power4.inOut", clearProps: "clipPath" },
+          0.35
+        )
+        .to(".hero-desc", { opacity: 1, y: 0, duration: 0.5 }, 0.85)
+        .fromTo(".hero-cta--primary", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.5 }, 0.95)
+        .fromTo(".hero-cta--secondary", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.5 }, 1)
+        .to(".hero-cue", { opacity: 1, y: 0, duration: 0.5 }, 1.15);
 
-      const mm = gsap.matchMedia();
+      // Idle loops, started once the entrance has landed.
+      gsap.to(".hero-cue__chev", { y: 7, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: -1, delay: tl.duration() });
+      gsap.utils.toArray<HTMLElement>(".hero-smoke").forEach((el, i) => {
+        gsap.to(el, {
+          xPercent: i % 2 ? -8 : 8,
+          yPercent: i % 2 ? 4 : -4,
+          scale: 1.08,
+          duration: 9 + i * 2,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
+      });
 
-      mm.add(
-        {
-          motionOK: "(prefers-reduced-motion: no-preference)",
-          desktop: "(min-width: 1024px)",
+      // ---------------------------------------------------------------
+      // 2. Scroll: the battle plays as the hero scrolls past
+      // ---------------------------------------------------------------
+      const impact = (HERO.frames.impactFrame - 1) / Math.max(FRAME_COUNT - 1, 1);
+      const push = Math.min(impact + 0.15, 1);
+      const fx = { p: 0 };
+
+      const st = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: root.current,
+          start: "top top",
+          end: () => `+=${Math.round(root.current!.offsetHeight * PLAY_DISTANCE)}`,
+          // A short catch-up eases the jump between frames, so the fight
+          // steps evenly even when the wheel moves in bursts.
+          scrub: 0.6,
+          invalidateOnRefresh: true,
         },
-        (ctx) => {
-          const { motionOK, desktop } = ctx.conditions as Record<string, boolean>;
-          if (!motionOK) return;
+      });
 
-          // Idle drift, so the bot never sits perfectly still.
-          gsap.to(bot.current, {
-            y: 22,
-            duration: 4.5,
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1,
-          });
-          gsap.to(ring.current, {
-            rotate: 360,
-            duration: 90,
-            ease: "none",
-            repeat: -1,
-          });
+      st
+        // Scroll position picks the frame
+        .to(fx, { p: 1, duration: 1, onUpdate: () => player.current?.setProgress(fx.p) }, 0)
+        .to(".hero-cue-wrap", { autoAlpha: 0, duration: 0.1 }, 0)
+        // Lighting answers the collision
+        .to(".hero-flash", { opacity: 1, duration: 0.03 }, impact)
+        .to(".hero-flash", { opacity: 0, duration: 0.12 }, impact + 0.03)
+        .to(embers.current, { intensity: 4.5, duration: 0.04 }, impact - 0.02)
+        .to(embers.current, { intensity: 2.2, duration: push - impact }, impact + 0.04)
+        .to(".hero-ringboost", { opacity: 1, duration: 0.05 }, impact)
+        .to(".hero-ringboost", { opacity: 0.35, duration: push - impact }, impact + 0.06)
+        .to(embers.current, { intensity: 1, duration: Math.max(1 - push, 0.01) }, push);
 
-          // Hero recedes as the next section arrives.
-          gsap.to(".hero-content", {
-            y: -90,
-            opacity: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
-          gsap.to(bot.current, {
-            yPercent: 26,
-            scale: 1.08,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
-
-          if (!desktop) return;
-
-          // Pointer parallax — a few pixels of depth, nothing dizzying.
-          const xBot = gsap.quickTo(bot.current, "x", { duration: 0.9, ease: "power3" });
-          const yBot = gsap.quickTo(bot.current, "y", { duration: 0.9, ease: "power3" });
-          const xRing = gsap.quickTo(ring.current, "x", { duration: 1.2, ease: "power3" });
-
-          const onMove = (e: PointerEvent) => {
-            const dx = e.clientX / window.innerWidth - 0.5;
-            const dy = e.clientY / window.innerHeight - 0.5;
-            xBot(dx * 46);
-            yBot(dy * 26);
-            xRing(dx * -28);
-          };
-          window.addEventListener("pointermove", onMove);
-          return () => window.removeEventListener("pointermove", onMove);
-        }
-      );
+      // The arena drifts down a little as the page scrolls, so the robots
+      // stay on screen for the whole fight. Camera only; the robots' motion
+      // comes from the frames.
+      gsap.to(".hero-scene", {
+        yPercent: 40,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
     },
     { scope: root }
   );
@@ -131,100 +155,96 @@ export default function Hero() {
     <section
       ref={root}
       id="top"
-      className="relative flex min-h-[100svh] items-center overflow-hidden pb-28 pt-28 sm:pb-32 sm:pt-32"
+      data-frames={frames}
+      className="hero relative h-[100svh] min-h-[560px] overflow-hidden bg-abyss"
     >
-      {/* ---- Atmosphere ---- */}
-      <div aria-hidden className="absolute inset-0 bg-grid opacity-[0.55]" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[58%] h-[780px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-[90px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(255,107,26,0.22) 0%, rgba(255,107,26,0.06) 45%, transparent 70%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-72"
-        style={{ background: "linear-gradient(180deg, transparent, #0B0C10)" }}
-      />
+      {/* ---- Scene: background, battle frames, lighting, atmosphere ---- */}
+      <div className="hero-scene absolute inset-0">
+        <div className="hero-bg pre-reveal absolute inset-0" aria-hidden>
+          <div className="hero-bg__haze absolute inset-0" />
+        </div>
 
-      {/* Sumo ring motif */}
-      <div
-        ref={ring}
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[56%] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 sm:h-[760px] sm:w-[760px]"
-      >
-        <div className="absolute inset-0 rounded-full border border-orange/20" />
-        <div className="absolute inset-[9%] rounded-full border border-dashed border-orange/15" />
-        <div className="absolute inset-[22%] rounded-full border border-amber/10" />
+        <HeroFrames player={player} onStatus={setFrames} />
+
+        <div className="hero-stage pointer-events-none absolute inset-0" aria-hidden>
+          <div className="hero-ringboost" />
+          <div className="hero-flash" />
+        </div>
+
+        <div className="hero-smoke-layer pointer-events-none absolute inset-0" aria-hidden>
+          <span className="hero-smoke hero-smoke--1 pre-reveal" />
+          <span className="hero-smoke hero-smoke--2 pre-reveal" />
+          <span className="hero-smoke hero-smoke--3 pre-reveal" />
+          <span className="hero-smoke hero-smoke--4 pre-reveal" />
+        </div>
+        <EmberField control={embers} className="hero-embers pointer-events-none absolute inset-0 h-full w-full" />
       </div>
 
-      {/* Oversized background wordmark */}
-      <span
-        aria-hidden
-        className="hero-wordmark pointer-events-none absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-display text-[17vw] leading-none text-steel/20"
-      >
-        ARENA
-      </span>
-
-      {/* Hero bot — a backdrop, anchored to the floor of the section */}
-      <div
-        ref={bot}
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -bottom-[5%] z-0 mx-auto w-[min(78vw,560px)]"
-      >
-        <Image
-          src="/assets/images/bots/bot-combat-vehicle.webp"
-          alt=""
-          width={900}
-          height={600}
-          priority
-          className="h-auto w-full drop-shadow-[0_40px_70px_rgba(0,0,0,0.8)]"
-        />
-        {/* Scrim so the copy always clears the render */}
-        <div
-          className="absolute inset-x-0 top-0 h-2/3"
-          style={{ background: "linear-gradient(180deg, #0B0C10 8%, transparent)" }}
-        />
-      </div>
+      <div className="hero-vignette pointer-events-none absolute inset-0" aria-hidden />
 
       {/* ---- Content ---- */}
-      <div className="shell relative z-10">
-        <div className="hero-content mx-auto max-w-3xl text-center">
-          <p className="hero-eyebrow eyebrow pre-reveal translate-y-4">
-            {EVENT.organiser} presents
-          </p>
+      <div className="hero-content">
+        <p className="hero-eyebrow pre-reveal">
+          {HERO.eyebrow}
+        </p>
 
-          {/* The padding on the word spans stops the italic overhang being clipped. */}
-          <h1 className="mt-5 font-hero text-[clamp(4rem,14vw,8.5rem)] font-extrabold italic leading-[0.88] [&_span_span]:px-[0.08em]">
-            <span ref={line1} className="block text-chrome">
-              BATTLE
+        <h1 className="hero-title">
+          <span className="sr-only">Battle Arena</span>
+          {/* Artwork only: not selectable, draggable or clickable, so a
+              right-click or long-press never offers it for saving. */}
+          <span className="hero-title__art pre-reveal" aria-hidden>
+            <Image
+              src="/assets/images/title-trimmed.png"
+              alt=""
+              width={1819}
+              height={547}
+              priority
+              draggable={false}
+              sizes="(max-width: 767px) 88vw, 640px"
+            />
+          </span>
+        </h1>
+
+        <p className="hero-desc pre-reveal translate-y-4">
+          {HERO.description.map((line) => (
+            <span key={line} className="block">
+              {line}
             </span>
-            <span ref={line2} className="block text-ember">
-              ARENA
-            </span>
-          </h1>
+          ))}
+        </p>
 
-          <p className="hero-tagline pre-reveal mt-5 translate-y-4 font-display text-lg tracking-[0.3em] text-amber sm:text-2xl">
-            BUILD. TEST. BATTLE.
-          </p>
-
-          <p className="hero-pitch pre-reveal mx-auto mt-6 max-w-xl translate-y-4 text-base leading-relaxed text-light-grey sm:text-lg">
-            {EVENT.pitch}
-          </p>
-
-          <div className="hero-actions pre-reveal mt-9 btn-group flex translate-y-4 flex-wrap items-center justify-center gap-3">
-            <a href="#register" className="btn btn-primary">
-              Register Now
-              <span aria-hidden>→</span>
+        <div className="hero-actions">
+          <div className="hero-cta--primary pre-reveal">
+            <a href={HERO.primaryCta.href} className="btn-blade btn-blade--solid">
+              {HERO.primaryCta.label}
+              <ArrowIcon />
             </a>
-            <StarButton href="#event">
-              Explore the Arena
-            </StarButton>
+          </div>
+          <div className="hero-cta--secondary pre-reveal">
+            <a href={HERO.secondaryCta.href} className="btn-blade btn-blade--outline">
+              {HERO.secondaryCta.label}
+            </a>
           </div>
         </div>
       </div>
+
+      {/* ---- Scroll indicator ---- */}
+      <div className="hero-cue-wrap">
+        <a href="#event" className="hero-cue pre-reveal translate-y-3" aria-label="Scroll to explore">
+          <span className="hero-cue__label">Scroll to explore</span>
+          <svg className="hero-cue__chev" viewBox="0 0 28 16" aria-hidden>
+            <path d="M2 2l12 11L26 2" />
+          </svg>
+        </a>
+      </div>
     </section>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg className="btn-blade__arrow" viewBox="0 0 20 20" width="18" height="18" aria-hidden>
+      <path d="M3 10h13M11 4.5 16.5 10 11 15.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

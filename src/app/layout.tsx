@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo_Black, Barlow_Condensed, Work_Sans } from "next/font/google";
+import { Archivo_Black, Barlow_Condensed, Exo_2, Work_Sans } from "next/font/google";
 import "./globals.css";
 
 const display = Archivo_Black({
@@ -23,8 +23,17 @@ const hero = Barlow_Condensed({
   display: "swap",
 });
 
+// Hero title and tagline: heavy, extended italic, as in the hero design.
+const title = Exo_2({
+  subsets: ["latin"],
+  weight: ["700", "800", "900"],
+  style: ["normal", "italic"],
+  variable: "--font-title",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Battle Arena — Build. Test. Battle. | IEEE RAS SLIIT",
+  title: "Battle Arena",
   description:
     "The premier robot-combat arena. School and University teams go circle to circle in Battle Arena's first Mini Battle — 8 February 2027, SLIIT.",
 };
@@ -43,7 +52,7 @@ export default function RootLayout({
     // silences that mismatch for this element's attributes only.
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${hero.variable}`}
+      className={`${display.variable} ${body.variable} ${hero.variable} ${title.variable}`}
       suppressHydrationWarning
     >
       <body>{children}</body>

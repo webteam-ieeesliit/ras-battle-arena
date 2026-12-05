@@ -1,0 +1,16 @@
+{
+  "count": 41,
+  "width": 1672,
+  "height": 941,
+  "pad": 3,
+  "sets": {
+    "desktop": {
+      "width": 1280,
+      "height": 720
+    },
+    "mobile": {
+      "width": 854,
+      "height": 481
+    }
+  }
+}

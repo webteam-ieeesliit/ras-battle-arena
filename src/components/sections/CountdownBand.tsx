@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useGSAP, reveal } from "@/lib/gsap";
 import CountdownTimer from "@/components/sections/CountdownTimer";
 import { EVENT } from "@/lib/content";
+import ArrowIcon from "@/components/ui/ArrowIcon";
 
 const KEY_DATES = [
   { label: "Registration", value: EVENT.registrationWindow },
@@ -25,38 +26,29 @@ export default function CountdownBand() {
   );
 
   return (
-    <section ref={root} className="relative border-y border-white/5 py-16 sm:py-20">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 100% at 50% 0%, rgba(255,107,26,0.10), transparent 70%)",
-        }}
-      />
+    <section ref={root} className="cd-band relative">
+      <div className="shell">
+        <div className="cd-reveal sec-head sec-head--center">
+          <span className="sec-eyebrow">Mini Battle begins in</span>
+        </div>
 
-      <div className="shell relative">
-        <p className="cd-reveal eyebrow text-center">Mini Battle begins in</p>
-
-        <div className="cd-reveal mx-auto mt-6 max-w-2xl">
+        <div className="cd-reveal mx-auto mt-7 max-w-3xl">
           <CountdownTimer targetISO={EVENT.miniBattleISO} />
         </div>
 
-        <div className="cd-reveal mt-10 flex flex-col items-center justify-center gap-y-5 sm:flex-row sm:flex-wrap sm:gap-x-10">
+        <dl className="cd-reveal cd-facts mt-10">
           {KEY_DATES.map((d) => (
-            <div key={d.label} className="text-center">
-              <span className="block text-[0.64rem] uppercase tracking-[0.24em] text-muted-grey">
-                {d.label}
-              </span>
-              <span className="mt-1.5 block font-semibold text-off-white">{d.value}</span>
+            <div key={d.label}>
+              <dt className="label">{d.label}</dt>
+              <dd>{d.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
 
-        <div className="cd-reveal mt-10 text-center">
-          <a href="#register" className="btn btn-primary">
+        <div className="cd-reveal sec-actions sec-actions--center mt-10">
+          <a href="#register" className="btn-blade btn-blade--solid">
             Register Your Team
-            <span aria-hidden>→</span>
+            <ArrowIcon />
           </a>
         </div>
       </div>
