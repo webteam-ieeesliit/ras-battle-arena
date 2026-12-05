@@ -7,6 +7,8 @@ docs
 # Secrets: set these in the Vercel dashboard instead
 .env
 .env.*
+# The example holds placeholders only, and the build traces it.
+!.env.example
 *.pem
 *.key
 *.p12
