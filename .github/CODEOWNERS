@@ -1,0 +1,14 @@
+# Review owners for the Battle Arena website.
+# TODO: replace the placeholder handles with the real GitHub usernames or team
+# slugs before turning on required reviews.
+
+*                       @REPLACE-WITH-DEV-LEAD
+
+/src/app/register/      @REPLACE-WITH-MEMBER-2
+/src/app/admin/         @REPLACE-WITH-MEMBER-3
+/src/app/bracket/       @REPLACE-WITH-MEMBER-4
+/src/app/(public)/      @REPLACE-WITH-MEMBER-5
+
+/src/lib/db/            @REPLACE-WITH-DEV-LEAD
+/src/lib/auth/          @REPLACE-WITH-DEV-LEAD
+/.github/               @REPLACE-WITH-DEV-LEAD

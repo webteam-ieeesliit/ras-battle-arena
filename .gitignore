@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js output
+.next/
+out/
+next-env.d.ts
+.vercel/
+
+# Other build and test output
+build/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets: only the example file is shared
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Local reference material, never published: flyers, screenshots, raw
+# renders and logos, and the planning documents.
+design-reference/
+docs/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors, local tools and operating system files
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
