@@ -1,5 +1,9 @@
-import { registrationIsOpen, REGISTRATION_OPENS } from "@/lib/validation/registration";
-import StarButton from "@/components/ui/StarButton";
+import {
+  registrationIsOpen,
+  REGISTRATION_OPENS,
+  REGISTRATION_CLOSES,
+} from "@/lib/validation/registration";
+import CountdownTimer from "@/components/sections/CountdownTimer";
 
 /**
  * Registration entry point. The form itself is the next build phase
@@ -11,7 +15,7 @@ export default function RegisterPage() {
 
   return (
     <main className="grid min-h-screen place-items-center px-6 py-24">
-      <div className="card-bento w-full max-w-xl p-10 text-center">
+      <div className="card-bento w-full max-w-xl p-5 text-center sm:p-10">
         <h1 className="font-display text-3xl text-chrome sm:text-4xl">
           {open ? "REGISTRATION IS OPEN" : "REGISTRATION OPENS SOON"}
         </h1>
@@ -26,16 +30,14 @@ export default function RegisterPage() {
               })} and close on 31 January 2027.`}
         </p>
 
-        <div className="btn-group mt-8 flex flex-wrap justify-center gap-3">
-          <a
-            href="mailto:ieeerasbattlearenafinance@gmail.com?subject=Battle%20Arena%20Mini%20Battle%20registration"
-            className="btn btn-primary"
-          >
-            Email the Committee
-          </a>
-          <StarButton href="/#categories">
-            Check Eligibility
-          </StarButton>
+        {/* Counts down to the opening, then to the close once entries are open */}
+        <div className="mt-8">
+          <span className="label mb-4 block">
+            {open ? "Registration closes in" : "Registration opens in"}
+          </span>
+          <CountdownTimer
+            targetISO={(open ? REGISTRATION_CLOSES : REGISTRATION_OPENS).toISOString()}
+          />
         </div>
       </div>
     </main>

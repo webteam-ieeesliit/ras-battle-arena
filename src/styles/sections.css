@@ -194,6 +194,12 @@
   display: block;
   margin-top: 0.7rem;
 }
+@media (max-width: 420px) {
+  .cd-unit .label {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+}
 .cd-facts {
   display: grid;
   gap: 1.25rem;
