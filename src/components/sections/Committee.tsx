@@ -39,7 +39,7 @@ export default function Committee() {
           </p>
         </div>
 
-        <div className="cm-grid mt-14 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div data-allow-save className="cm-grid mt-14 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {COMMITTEE.map((member, i) => (
             <article key={`${member.role}-${i}`} className="cm-card panel panel--hover p-2 sm:p-3.5">
               <div className="panel aspect-[4/5] w-full [--cut:14px]">

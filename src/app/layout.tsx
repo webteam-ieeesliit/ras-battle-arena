@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo_Black, Barlow_Condensed, Exo_2, Work_Sans } from "next/font/google";
+import { Archivo_Black, Exo_2, Work_Sans } from "next/font/google";
+import ImageGuard from "@/components/layout/ImageGuard";
 import "./globals.css";
 
+// Only the inner pages and fallbacks use it, so it is not preloaded on every page.
 const display = Archivo_Black({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-display",
   display: "swap",
+  preload: false,
 });
 
 const body = Work_Sans({
@@ -15,18 +18,11 @@ const body = Work_Sans({
   display: "swap",
 });
 
-const hero = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: "800",
-  style: "italic",
-  variable: "--font-hero",
-  display: "swap",
-});
-
 // Hero title and tagline: heavy, extended italic, as in the hero design.
+// Exo 2 is a variable font: one file per style covers every weight used
+// (700 to 900), instead of one file per weight.
 const title = Exo_2({
   subsets: ["latin"],
-  weight: ["700", "800", "900"],
   style: ["normal", "italic"],
   variable: "--font-title",
   display: "swap",
@@ -52,10 +48,13 @@ export default function RootLayout({
     // silences that mismatch for this element's attributes only.
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${hero.variable} ${title.variable}`}
+      className={`${display.variable} ${body.variable} ${title.variable}`}
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        <ImageGuard />
+        {children}
+      </body>
     </html>
   );
 }

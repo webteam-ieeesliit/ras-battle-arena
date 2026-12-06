@@ -1,15 +1,10 @@
+import { notFound } from "next/navigation";
 import { getAdminSession } from "@/lib/auth/middleware";
 
-/** Match results entry and publishing (SRS FR-9). */
+/** Match results entry and publishing (SRS FR-9). 404 without a session. */
 export default async function AdminResultsPage() {
   const session = await getAdminSession();
-  if (!session) {
-    return (
-      <main className="grid min-h-screen place-items-center px-6">
-        <p className="text-sm text-muted-grey">Admin sign-in required.</p>
-      </main>
-    );
-  }
+  if (!session) notFound();
 
   // TODO: per-category result entry, then a publish step that reveals them.
   return (

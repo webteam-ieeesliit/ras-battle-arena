@@ -1,15 +1,10 @@
+import { notFound } from "next/navigation";
 import { getAdminSession } from "@/lib/auth/middleware";
 
-/** Page, schedule, sponsor and committee editing (SRS FR-10, FR-16). */
+/** Page, schedule, sponsor and committee editing (SRS FR-10, FR-16). 404 without a session. */
 export default async function AdminContentPage() {
   const session = await getAdminSession();
-  if (!session) {
-    return (
-      <main className="grid min-h-screen place-items-center px-6">
-        <p className="text-sm text-muted-grey">Admin sign-in required.</p>
-      </main>
-    );
-  }
+  if (!session) notFound();
 
   // TODO: edit the records that src/lib/content.ts currently hard-codes.
   return (

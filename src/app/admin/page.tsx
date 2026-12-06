@@ -1,26 +1,14 @@
+import { notFound } from "next/navigation";
 import { getAdminSession } from "@/lib/auth/middleware";
 
 /**
  * Team approval queue (SRS FR-7). Auth is not wired up yet and the guard fails
- * closed, so the panel shows a locked state instead of any registration data.
+ * closed. Without a session the route answers 404, so the public cannot tell
+ * an admin area exists or how it is set up.
  */
 export default async function AdminPage() {
   const session = await getAdminSession();
-
-  if (!session) {
-    return (
-      <main className="grid min-h-screen place-items-center px-6 text-center">
-        <div className="card-bento max-w-md p-10">
-          <h1 className="font-display text-2xl text-off-white">ADMIN AREA</h1>
-          <p className="mt-4 text-sm text-light-grey">
-            Sign-in is not configured yet. Pick an auth provider and implement
-            <code className="mx-1 text-amber">getAdminSession()</code>
-            before this panel goes live.
-          </p>
-        </div>
-      </main>
-    );
-  }
+  if (!session) notFound();
 
   // TODO: list pending teams with approve / reject actions and a CSV export.
   return (

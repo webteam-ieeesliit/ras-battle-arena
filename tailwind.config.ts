@@ -19,7 +19,6 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)", "sans-serif"],
         body: ["var(--font-body)", "sans-serif"],
-        hero: ["var(--font-hero)", "sans-serif"],
         title: ["var(--font-title)", "var(--font-display)", "sans-serif"],
       },
       // StarBorder uses -z-1 and outline-offset-3, which Tailwind 3 lacks.

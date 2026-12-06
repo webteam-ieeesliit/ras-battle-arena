@@ -73,7 +73,6 @@ export default function EventPitch() {
             src="/assets/images/backgrounds/background-1.png"
             alt=""
             fill
-            loading="eager"
             sizes="100vw"
             className="object-cover object-[76%_center] md:object-[65%_center]"
           />

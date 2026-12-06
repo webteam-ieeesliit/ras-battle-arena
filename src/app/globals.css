@@ -39,6 +39,22 @@
     overflow-x: hidden;
   }
 
+  /* Artwork is not for saving: no drag ghost, no selection, no iOS
+     "Save image" callout. The committee photos opt out (data-allow-save);
+     ImageGuard.tsx blocks the right-click menu to match. */
+  img,
+  canvas,
+  picture {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  [data-allow-save] img {
+    -webkit-user-drag: auto;
+    -webkit-touch-callout: default;
+    user-select: auto;
+  }
+
   ::selection {
     background: var(--orange);
     color: var(--charcoal);

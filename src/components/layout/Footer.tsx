@@ -64,7 +64,6 @@ export default function Footer() {
               alt="Battle Arena"
               width={453}
               height={74}
-              loading="eager"
               // Footer logo size: change these heights.
               className="h-10 w-auto sm:h-12"
             />
@@ -81,7 +80,6 @@ export default function Footer() {
               alt="SLIIT IEEE Student Branch, a student chapter of IEEE Robotics & Automation Society"
               width={2025}
               height={378}
-              loading="eager"
               draggable={false}
               className="mt-4 h-12 w-auto sm:h-14"
             />

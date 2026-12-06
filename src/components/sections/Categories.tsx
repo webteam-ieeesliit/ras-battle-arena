@@ -116,7 +116,6 @@ export default function Categories() {
               aria-hidden
               width={700}
               height={467}
-              loading="eager"
               className="mx-auto h-auto w-full max-w-sm drop-shadow-[0_26px_40px_rgba(0,0,0,0.6)]"
             />
             <p className="label mt-6 text-center">
