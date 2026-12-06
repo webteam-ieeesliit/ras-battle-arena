@@ -51,9 +51,9 @@ export const registrationSchema = z
 
 export type Registration = z.infer<typeof registrationSchema>;
 
-/** Registration window from the SRS: 4 Jan 2027 → 27 Jan 2027, Asia/Colombo. */
-export const REGISTRATION_OPENS = new Date("2027-01-04T00:00:00+05:30");
-export const REGISTRATION_CLOSES = new Date("2027-01-27T23:59:59+05:30");
+/** Registration window from the SRS: 16 Dec 2026 → 31 Jan 2027, Asia/Colombo. */
+export const REGISTRATION_OPENS = new Date("2026-12-16T00:00:00+05:30");
+export const REGISTRATION_CLOSES = new Date("2027-01-31T23:59:59+05:30");
 
 /** FR-6: entries close automatically on the deadline. */
 export function registrationIsOpen(now: Date = new Date()): boolean {

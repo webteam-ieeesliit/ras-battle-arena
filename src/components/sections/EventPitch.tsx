@@ -5,6 +5,8 @@ import Image from "next/image";
 import { gsap, useGSAP, reveal, prefersReducedMotion } from "@/lib/gsap";
 import ArrowIcon from "@/components/ui/ArrowIcon";
 
+const CATEGORY_NAMES = ["School", "University"];
+
 export default function EventPitch() {
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -118,31 +120,48 @@ export default function EventPitch() {
 
         {/* Key facts */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
-          <div className="pitch-reveal panel p-5 sm:p-7">
-            <span data-count="2" className="num block text-5xl sm:text-6xl">
-              0
-            </span>
-            <span className="mt-4 block font-semibold text-off-white">Categories</span>
-            <span className="label mt-1.5 block">School and University</span>
-          </div>
-
-          <div className="pitch-reveal panel p-5 sm:p-7">
-            <span className="num flex items-baseline gap-1 text-5xl sm:text-6xl">
-              <span data-count="1.5" data-decimals="1">
+          <div className="pitch-reveal panel col-span-2 grid items-center gap-5 p-5 sm:grid-cols-[auto_1fr] sm:gap-6 sm:p-6 xl:gap-8 xl:p-7">
+            {/* The count, with its name */}
+            <div className="flex items-end gap-4 sm:block">
+              <span data-count="2" className="num block text-6xl sm:text-7xl">
                 0
               </span>
-              <span className="text-2xl text-orange sm:text-3xl">kg</span>
-            </span>
-            <span className="mt-4 block font-semibold text-off-white">Mini Class</span>
-            <span className="label mt-1.5 block">Maximum robot weight</span>
+              <span className="label mb-1 block sm:mt-3">Categories</span>
+            </div>
+
+            {/* The two categories, named large */}
+            <div className="grid grid-cols-2 gap-y-3 sm:border-l sm:border-white/10 sm:pl-6 lg:grid-cols-1 xl:pl-8">
+              {CATEGORY_NAMES.map((name, i) => (
+                <div key={name} className={
+                    i
+                      ? "border-l border-white/10 pl-4 sm:pl-6 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-3"
+                      : "pr-4 sm:pr-6 lg:pr-0"
+                  }>
+                  <span className="label !text-orange">0{i + 1}</span>
+                  <span className="mt-2 block font-title text-xl font-black uppercase italic leading-none text-off-white min-[400px]:text-2xl lg:text-3xl">
+                    {name}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="pitch-reveal panel panel--hot col-span-2 p-5 sm:p-7">
+          <div className="pitch-reveal panel panel--hot col-span-2 p-5 sm:col-span-1 sm:p-7">
             <span className="slab" aria-hidden />
-            <h3 className="sec-title sec-title--sm mt-4">Sumo format</h3>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-light-grey">
+            <h3 className="sec-title sec-title--sm mt-4">Mini Battle</h3>
+            <span className="label mt-3 block">Sumo battle</span>
+            <p className="mt-3 text-sm leading-relaxed text-light-grey">
               Two bots enter a circular ring. Force your opponent out to take the round. No
               projectiles, no fire: just drive, grip and leverage.
+            </p>
+          </div>
+
+          <div className="pitch-reveal panel panel--hot col-span-2 p-5 sm:col-span-1 sm:p-7">
+            <span className="slab" aria-hidden />
+            <h3 className="sec-title sec-title--sm mt-4">Final Battle</h3>
+            <span className="label mt-3 block">The main battle</span>
+            <p className="mt-3 text-sm leading-relaxed text-light-grey">
+              To be announced. Format and details will be revealed closer to the day.
             </p>
           </div>
         </div>

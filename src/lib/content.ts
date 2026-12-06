@@ -10,11 +10,13 @@ export const EVENT = {
   organiser: "IEEE RAS SLIIT Student Branch Chapter",
   pitch:
     "The premier robot-combat arena. School and University teams go circle to circle in Battle Arena's first Mini Battle — a sumo duel fought inside a ring where only one bot drives out.",
+  /** Registration opens — 16 Dec 2026, 00:00 Asia/Colombo (UTC+05:30). Drives the countdown. */
+  registrationOpensISO: "2026-12-16T00:00:00+05:30",
   /** Mini Battle kick-off — 8 Feb 2027, 00:00 Asia/Colombo (UTC+05:30). */
   miniBattleISO: "2027-02-08T00:00:00+05:30",
   venue: "SLIIT New Building, 14th Floor",
-  registrationWindow: "4 – 27 Jan 2027",
-  emails: ["sliit.ieee@gmail.com", "ieeerassliit@gmail.com"],
+  registrationWindow: "16 Dec 2026 – 31 Jan 2027",
+  emails: ["ieeerasbattlearenafinance@gmail.com", "ieeerassliit@gmail.com"],
 } as const;
 
 export const STATS = [
@@ -32,13 +34,13 @@ export type Milestone = {
 
 export const TIMELINE: Milestone[] = [
   {
-    date: "4 Jan 2027",
+    date: "16 Dec 2026",
     title: "Registration Open",
     body: "Lock in your team for the School or University category. Places are limited.",
     status: "next",
   },
   {
-    date: "27 Jan 2027",
+    date: "31 Jan 2027",
     title: "Registration Close",
     body: "Final call. Brackets are drawn from the approved teams the moment entries close.",
     status: "upcoming",
@@ -97,23 +99,27 @@ export type SponsorTier = {
   label: string;
   blurb: string;
   slots: number;
+  /** Kept in the data but not shown on the page for now. */
+  hidden?: boolean;
   /** Drives the metal treatment on the tier card. */
-  metal: "exclusive" | "platinum" | "gold" | "silver" | "bronze";
+  metal: "title" | "platinum" | "gold" | "silver" | "bronze";
 };
 
 export const SPONSOR_TIERS: SponsorTier[] = [
   {
-    id: "exclusive",
-    label: "Exclusive",
-    blurb: "Sole headline partner. Top billing on the arena floor, the broadcast and this page.",
+    id: "title",
+    label: "Title",
+    blurb: "Headline partner, open to any brand. Top billing on the arena floor and the broadcast.",
     slots: 1,
-    metal: "exclusive",
+    hidden: true,
+    metal: "title",
   },
   {
     id: "platinum",
     label: "Platinum",
     blurb: "Premium placement across the event and every announcement.",
     slots: 2,
+    hidden: true,
     metal: "platinum",
   },
   {
@@ -121,44 +127,115 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     label: "Gold",
     blurb: "Prominent branding in the arena and on match-day material.",
     slots: 3,
+    hidden: true,
     metal: "gold",
   },
   {
     id: "silver",
     label: "Silver",
     blurb: "Branding across the venue and the sponsor wall.",
-    slots: 4,
+    slots: 1,
+    hidden: true,
     metal: "silver",
   },
   {
     id: "bronze",
     label: "Bronze",
     blurb: "Supporting partner, credited across the event.",
-    slots: 5,
+    slots: 3,
+    hidden: true,
     metal: "bronze",
   },
 ];
 
+export type Partner = {
+  name: string;
+  /** What they are partnering as, shown under the logo. */
+  role: string;
+  logo: string;
+  width: number;
+  height: number;
+};
+
+/** Confirmed partners with artwork in hand. Add the rest once their logos arrive. */
+export const PARTNERS: Partner[] = [
+  {
+    name: "Healthy Corn",
+    role: "Official Snack Partner",
+    logo: "/assets/partners/healthy-corn.webp",
+    width: 640,
+    height: 640,
+  },
+  {
+    name: "Morpho",
+    role: "Official Clothing Partner",
+    logo: "/assets/partners/morpho.webp",
+    width: 800,
+    height: 296,
+  },
+  {
+    name: "FEMC",
+    role: "Official Photography and Videography Partner",
+    logo: "/assets/partners/femc.webp",
+    width: 540,
+    height: 367,
+  },
+  {
+    name: "Lithu Villa",
+    role: "Official Resort Partner",
+    logo: "/assets/partners/lithu-villa.webp",
+    width: 640,
+    height: 640,
+  },
+  {
+    name: "Pearl Bay",
+    role: "Official Leisure Partner",
+    logo: "/assets/partners/pearl-bay.webp",
+    width: 700,
+    height: 905,
+  },
+];
+
 export type CommitteeMember = {
-  /** TODO: replace with the real member name before launch. */
   name: string;
   role: string;
-  /** TODO: drop a square photo into public/assets/committee/ and set the path. */
+  /** Square photo under public/assets/committee/, or null for the placeholder silhouette. */
   photo: string | null;
+  email: string;
 };
 
 export const COMMITTEE: CommitteeMember[] = [
-  { name: "[Name]", role: "Event Chair", photo: null },
-  { name: "[Name]", role: "Vice-Chair", photo: null },
-  { name: "[Name]", role: "Secretary Lead", photo: null },
-  { name: "[Name]", role: "Finance Lead", photo: null },
+  {
+    name: "Sithum Ekanayaka",
+    role: "Event Coordinator",
+    photo: "/assets/committee/sithum.webp",
+    email: "sithumekanayaka@ieee.org",
+  },
+  {
+    name: "Tharaka Thilakarathne",
+    role: "Event Chair",
+    photo: "/assets/committee/tharaka.webp",
+    email: "thilakarathneskth@gmail.com",
+  },
+  {
+    name: "Lakitha Keshan",
+    role: "Vice-Chair",
+    photo: "/assets/committee/lakitha.webp",
+    email: "lakithakeshan852004@gmail.com",
+  },
+  {
+    name: "Nafees Nafar",
+    role: "Finance Lead",
+    photo: "/assets/committee/nafees.webp",
+    email: "mnnafees2003colombo@gmail.com",
+  },
 ];
 
 export const NAV_LINKS = [
   { href: "#top", label: "Home" },
   { href: "#categories", label: "Competitions" },
   { href: "#timeline", label: "Timeline" },
-  { href: "#sponsors", label: "Sponsors" },
+  { href: "#sponsors", label: "Partners" },
   { href: "#committee", label: "Committee" },
   { href: "#contact", label: "Contact" },
 ] as const;

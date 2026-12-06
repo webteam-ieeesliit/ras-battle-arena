@@ -29,11 +29,11 @@ export default function CountdownBand() {
     <section ref={root} className="cd-band relative">
       <div className="shell">
         <div className="cd-reveal sec-head sec-head--center">
-          <span className="sec-eyebrow">Mini Battle begins in</span>
+          <span className="sec-eyebrow">Registration opens in</span>
         </div>
 
         <div className="cd-reveal mx-auto mt-7 max-w-3xl">
-          <CountdownTimer targetISO={EVENT.miniBattleISO} />
+          <CountdownTimer targetISO={EVENT.registrationOpensISO} />
         </div>
 
         <dl className="cd-reveal cd-facts mt-10">

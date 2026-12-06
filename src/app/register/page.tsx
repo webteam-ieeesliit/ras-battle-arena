@@ -3,7 +3,7 @@ import StarButton from "@/components/ui/StarButton";
 
 /**
  * Registration entry point. The form itself is the next build phase
- * (SRS FR-2 … FR-5); until entries open on 4 Jan 2027 this states where
+ * (SRS FR-2 … FR-5); until entries open on 16 Dec 2026 this states where
  * things stand rather than showing a form that cannot be submitted.
  */
 export default function RegisterPage() {
@@ -23,12 +23,12 @@ export default function RegisterPage() {
                 day: "numeric",
                 month: "long",
                 year: "numeric",
-              })} and close on 27 January 2027.`}
+              })} and close on 31 January 2027.`}
         </p>
 
         <div className="btn-group mt-8 flex flex-wrap justify-center gap-3">
           <a
-            href="mailto:sliit.ieee@gmail.com?subject=Battle%20Arena%20Mini%20Battle%20registration"
+            href="mailto:ieeerasbattlearenafinance@gmail.com?subject=Battle%20Arena%20Mini%20Battle%20registration"
             className="btn btn-primary"
           >
             Email the Committee

@@ -11,7 +11,7 @@ export default function BracketPage() {
       <p className="eyebrow">Mini Battle</p>
       <h1 className="mt-4 font-display text-4xl text-chrome sm:text-5xl">BRACKETS</h1>
       <p className="mt-5 max-w-xl text-light-grey">
-        Draws are published once registration closes on 27 January 2027.
+        Draws are published once registration closes on 31 January 2027.
       </p>
 
       <div className="mt-12 grid gap-5 sm:grid-cols-2">

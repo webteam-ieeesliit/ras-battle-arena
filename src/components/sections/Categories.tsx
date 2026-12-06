@@ -53,7 +53,7 @@ export default function Categories() {
             Pick your <em>circle</em>
           </h2>
           <p className="sec-lede">
-            Two categories, one arena. Check your division before entries close on 27 January
+            Two categories, one arena. Check your division before entries close on 31 January
             2027.
           </p>
         </div>
@@ -120,7 +120,7 @@ export default function Categories() {
               className="mx-auto h-auto w-full max-w-sm drop-shadow-[0_26px_40px_rgba(0,0,0,0.6)]"
             />
             <p className="label mt-6 text-center">
-              Brackets drawn when registration closes, 27 Jan 2027
+              Brackets drawn when registration closes, 31 Jan 2027
             </p>
           </div>
         </div>

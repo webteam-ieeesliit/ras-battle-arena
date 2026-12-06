@@ -1,11 +1,55 @@
 import Image from "next/image";
 import { EVENT } from "@/lib/content";
 
-// TODO: replace the "#" hrefs with the real social profiles before launch.
+const ICON = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+/** Chapter website and social profiles, each with its logo. */
 const SOCIALS = [
-  { label: "Facebook", href: "#", glyph: "f" },
-  { label: "Instagram", href: "#", glyph: "ig" },
-  { label: "LinkedIn", href: "#", glyph: "in" },
+  {
+    label: "Website",
+    href: "https://ras.ieeesliit.com/",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden className="h-[1.15rem] w-[1.15rem]" {...ICON}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9Z" />
+      </svg>
+    ),
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/ieeeras_sliit",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden className="h-[1.15rem] w-[1.15rem]" {...ICON}>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/people/IEEE-RAS-Student-Branch-Chapter-of-SLIIT/61550336176884/",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden className="h-[1.15rem] w-[1.15rem]" fill="currentColor">
+        <path d="M13.6 21v-8h2.7l.5-3.2h-3.2V7.9c0-.9.4-1.7 1.8-1.7H17V3.4c-.3 0-1.3-.2-2.4-.2-2.5 0-4.2 1.5-4.2 4.3v2.3H7.6V13h2.8v8h3.2Z" />
+      </svg>
+    ),
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/ieee-robotics-and-automation-society-of-sliit",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden className="h-[1.15rem] w-[1.15rem]" fill="currentColor">
+        <path d="M5.2 8.6H8V20H5.2V8.6ZM6.6 4a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4ZM10.1 8.6h2.7v1.6h.1c.4-.7 1.3-1.8 3.1-1.8 3.3 0 3.9 2.2 3.9 5V20h-2.8v-5.8c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V20h-2.8V8.6Z" />
+      </svg>
+    ),
+  },
 ];
 
 export default function Footer() {
@@ -30,17 +74,17 @@ export default function Footer() {
           </div>
 
           <div className="lg:justify-self-center">
-            <span className="label block">Co-organized by</span>
-            <div className="mt-4 inline-block bg-off-white px-5 py-3.5 [clip-path:polygon(10px_0,100%_0,100%_calc(100%-10px),calc(100%-10px)_100%,0_100%,0_10px)]">
-              <Image
-                src="/assets/logos/partners-lockup.png"
-                alt="SLIIT IEEE Student Branch — a student chapter of IEEE Robotics & Automation Society"
-                width={520}
-                height={97}
-                loading="eager"
-                className="h-10 w-auto"
-              />
-            </div>
+            <span className="label block">Organized by</span>
+            {/* White artwork on a transparent ground, so it sits straight on the dark footer. */}
+            <Image
+              src="/assets/logos/RAS.png"
+              alt="SLIIT IEEE Student Branch, a student chapter of IEEE Robotics & Automation Society"
+              width={2025}
+              height={378}
+              loading="eager"
+              draggable={false}
+              className="mt-4 h-12 w-auto sm:h-14"
+            />
           </div>
 
           <div className="lg:justify-self-end">
@@ -63,9 +107,12 @@ export default function Footer() {
                   key={s.label}
                   href={s.href}
                   aria-label={s.label}
+                  title={s.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="ft-social"
                 >
-                  {s.glyph}
+                  {s.icon}
                 </a>
               ))}
             </div>
@@ -77,7 +124,7 @@ export default function Footer() {
             © 2026–2027 IEEE RAS SLIIT Student Branch Chapter
           </p>
           <p className="text-xs text-muted-grey">
-            Mini Battle · 8 Feb 2027 · {EVENT.venue}
+            Developed by IEEE Student Branch of SLIIT
           </p>
         </div>
       </div>

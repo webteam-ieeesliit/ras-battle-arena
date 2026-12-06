@@ -35,14 +35,13 @@ export default function Committee() {
             Organizing <em>committee</em>
           </h2>
           <p className="sec-lede">
-            The IEEE RAS SLIIT team running the event. Names and photos go live with the
-            full announcement.
+            The IEEE RAS SLIIT team running the event.
           </p>
         </div>
 
-        <div className="cm-grid mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="cm-grid mt-14 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {COMMITTEE.map((member, i) => (
-            <article key={`${member.role}-${i}`} className="cm-card panel panel--hover p-6">
+            <article key={`${member.role}-${i}`} className="cm-card panel panel--hover p-3 sm:p-6">
               <div className="panel aspect-square w-full [--cut:14px]">
                 {member.photo ? (
                   <Image
@@ -61,16 +60,22 @@ export default function Committee() {
                 )}
               </div>
 
-              <h3 className="mt-5 font-title text-lg font-extrabold italic text-off-white">
+              <h3 className="mt-3 font-title text-sm font-extrabold italic leading-tight text-off-white sm:mt-5 sm:text-lg">
                 {member.name}
               </h3>
-              <p className="label mt-1.5 !text-orange">{member.role}</p>
+              <p className="label mt-1.5 !text-[0.6rem] !tracking-[0.14em] !text-orange sm:!text-[0.7rem] sm:!tracking-[0.22em]">{member.role}</p>
+              <a
+                href={`mailto:${member.email}`}
+                className="mt-2 block break-all text-[0.65rem] leading-snug text-light-grey transition-colors hover:text-orange sm:mt-3 sm:text-xs"
+              >
+                {member.email}
+              </a>
             </article>
           ))}
         </div>
 
         <p className="cm-reveal label mt-8 text-center">
-          Contact the committee through the emails below, never personal numbers.
+          Contact the committee.
         </p>
       </div>
     </section>

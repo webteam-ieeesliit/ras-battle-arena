@@ -57,7 +57,7 @@ export default function RegisterCta() {
           </h2>
           <p className="sec-lede">
             Build your bot, bring your team, and take your place in the circle. Registration
-            closes 27 January 2027 and brackets are drawn the same week.
+            closes 31 January 2027 and brackets are drawn the same week.
           </p>
         </div>
 

@@ -4,7 +4,7 @@ import type { SponsorTier } from "@/lib/content";
 
 /** Metal colour per tier, used on the tier name. */
 const METAL: Record<SponsorTier["metal"], string> = {
-  exclusive: "text-orange",
+  title: "text-orange",
   platinum: "text-off-white",
   gold: "text-[#E8C14A]",
   silver: "text-light-grey",
