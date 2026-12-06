@@ -50,9 +50,11 @@ describe("registration validation", () => {
     expect(result.success).toBe(false);
   });
 
-  it("closes the window outside 4 – 27 Jan 2027", () => {
+  it("is open only between 16 Dec 2026 and 31 Jan 2027", () => {
+    expect(registrationIsOpen(new Date("2026-12-15T23:00:00+05:30"))).toBe(false);
+    expect(registrationIsOpen(new Date("2026-12-16T00:00:00+05:30"))).toBe(true);
     expect(registrationIsOpen(new Date("2027-01-10T10:00:00+05:30"))).toBe(true);
+    expect(registrationIsOpen(new Date("2027-01-31T20:00:00+05:30"))).toBe(true);
     expect(registrationIsOpen(new Date("2027-02-01T10:00:00+05:30"))).toBe(false);
-    expect(registrationIsOpen(new Date("2026-12-20T10:00:00+05:30"))).toBe(false);
   });
 });
