@@ -7,7 +7,7 @@
 export const EVENT = {
   name: "Battle Arena",
   tagline: "Build. Test. Battle.",
-  organiser: "IEEE RAS SLIIT Student Branch Chapter",
+  organiser: "IEEE RAS Student Branch Chapter of SLIIT",
   pitch:
     "The premier robot-combat arena. School and University teams go circle to circle in Battle Arena's first Mini Battle — a sumo duel fought inside a ring where only one bot drives out.",
   /** Registration opens — 16 Dec 2026, 00:00 Asia/Colombo (UTC+05:30). Drives the countdown. */

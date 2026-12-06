@@ -36,7 +36,7 @@ export default function RegisterCta() {
     <section
       ref={root}
       id="register"
-      className="relative isolate scroll-mt-24 overflow-hidden py-36 sm:py-44"
+      className="relative isolate scroll-mt-24 overflow-hidden pb-36 pt-16 sm:pb-44 sm:pt-20"
     >
       {/* The arena from the hero, after the fight */}
       <div aria-hidden className="rg-scene">

@@ -121,7 +121,7 @@ export default function Footer() {
 
         <div className="flex flex-col items-center gap-3 border-t border-white/10 py-7 text-center sm:flex-row sm:justify-between sm:text-left">
           <p className="text-xs text-muted-grey">
-            © 2026–2027 IEEE RAS SLIIT Student Branch Chapter
+            © 2026–2027 IEEE RAS Student Branch Chapter of SLIIT
           </p>
           <p className="text-xs text-muted-grey">
             Developed by IEEE Student Branch of SLIIT

@@ -27,7 +27,7 @@ export default function Committee() {
   );
 
   return (
-    <section ref={root} id="committee" className="sec">
+    <section ref={root} id="committee" className="sec !pb-14">
       <div className="shell">
         <div className="cm-reveal sec-head sec-head--center">
           <span className="sec-eyebrow">The team</span>
