@@ -174,7 +174,7 @@ export default function Sponsors() {
 
       {/* Partnership contact */}
       <div id="partnership" className="shell mt-16 scroll-mt-28">
-        <div className="sp-reveal panel p-8 sm:p-12">
+        <div className="sp-reveal panel p-5 sm:p-12">
           <div className="sec-head sec-head--center">
             <h3 className="sec-title sec-title--sm">
               Interested in sponsoring Battle Arena?
@@ -189,7 +189,7 @@ export default function Sponsors() {
               <a
                 key={email}
                 href={`mailto:${email}?subject=Battle%20Arena%20sponsorship`}
-                className={`btn-blade ${i === 0 ? "btn-blade--solid" : "btn-blade--outline"}`}
+                className={`btn-blade max-sm:!px-3 max-sm:!text-[0.78rem] max-sm:!whitespace-normal max-sm:break-all ${i === 0 ? "btn-blade--solid" : "btn-blade--outline"}`}
               >
                 {email}
               </a>
