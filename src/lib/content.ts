@@ -248,7 +248,7 @@ export const HERO = {
   /** Shown as two lines, as in the design. */
   description: [
     "A robotics combat event series by",
-    "IEEE RAS Student Branch Chapter at SLIIT.",
+    "IEEE RAS Student Branch Chapter of SLIIT.",
   ],
   primaryCta: { label: "Register for Mini Battle", href: "#register" },
   secondaryCta: { label: "Explore Competitions", href: "#categories" },

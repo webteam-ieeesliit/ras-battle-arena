@@ -39,11 +39,16 @@
   opacity: 0;
   transition: opacity 0.4s ease;
 }
-.nav--solid .nav-bar,
-.nav--open .nav-bar {
+.nav--solid .nav-bar {
   background: rgba(11, 12, 16, 0.88);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+/* Open menu: a flat colour, so opening never has to blur the live hero. */
+.nav--open .nav-bar {
+  background: rgb(11, 12, 16);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .nav--solid .nav-bar::after,
 .nav--open .nav-bar::after {
@@ -199,20 +204,26 @@
   transform: translateY(-6px) rotate(-45deg);
 }
 
-/* Drop-down panel for small screens */
+/* Drop-down panel for small screens. Always mounted; Nav.tsx animates it in
+   and out with GSAP (panel wipes down, links slide in like the hero buttons).
+   Hidden until opened. */
 .nav-sheet {
+  /* Out of the header's flow, so the closed panel never covers the page. */
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
   max-height: calc(100svh - 4.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: rgba(11, 12, 16, 0.96);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgb(11, 12, 16);
   border-bottom: 1px solid rgba(255, 107, 26, 0.35);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
-  animation: nav-sheet-in 0.35s var(--ease-out-expo);
+  visibility: hidden;
+  pointer-events: none;
 }
-.nav-sheet[hidden] {
-  display: none;
+.nav--open .nav-sheet {
+  pointer-events: auto;
 }
 .nav-sheet > nav {
   max-width: 34rem;
@@ -233,36 +244,26 @@
   font-style: italic;
   letter-spacing: 0.02em;
   color: var(--light-grey);
-  transition: color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out-expo);
+  /* Colour only: a transform transition would fight the GSAP tween. */
+  transition: color var(--dur-fast) ease;
 }
 .nav-sheet__link:hover,
 .nav-sheet__link--active {
   color: #fff;
-  transform: translateX(4px);
 }
 .nav-sheet__link:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
-}
-.nav-sheet__num {
-  font-size: 0.72rem;
-  font-style: normal;
-  letter-spacing: 0.12em;
-  color: rgba(201, 204, 211, 0.45);
-}
-.nav-sheet__link--active .nav-sheet__num {
-  color: var(--orange);
 }
 .nav-sheet__cta {
   width: 100%;
   margin-top: 1rem;
   min-height: 3.1rem;
 }
-@keyframes nav-sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
+/* GSAP moves it in and out; the button's own transform transition would trail
+   behind every frame. Two classes, to win over .btn-blade further down. */
+.nav-sheet .nav-sheet__cta {
+  transition: none;
 }
 
 /* Laptop and up: links in the bar, no menu button. */
@@ -290,11 +291,6 @@
   .nav-link {
     padding-inline: 0.9rem;
     font-size: 0.98rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-sheet {
-    animation: none;
   }
 }
 
@@ -695,8 +691,12 @@
     align-items: center;
     gap: 0.8rem;
   }
+  /* Stacked buttons share one width, whatever their labels. */
+  .hero-actions > div {
+    width: min(100%, 19rem);
+  }
   .hero-actions .btn-blade {
-    min-width: 16.5rem;
+    width: 100%;
     min-height: 3.1rem;
   }
   .hero-cue__label {

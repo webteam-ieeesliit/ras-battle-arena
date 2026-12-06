@@ -11,6 +11,8 @@ const MENU_ID = "nav-menu";
 export default function Nav() {
   const root = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const sheetTl = useRef<gsap.core.Timeline | null>(null);
   const [active, setActive] = useState<string>("#top");
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
@@ -72,6 +74,55 @@ export default function Nav() {
     },
     { scope: root }
   );
+
+  // Menu motion, in the site's own language: the panel wipes down like the
+  // section headings, then the links slide in like the hero buttons.
+  // Closing runs the same moves back, faster.
+  useEffect(() => {
+    const panel = sheet.current;
+    if (!panel) return;
+    const links = panel.querySelectorAll<HTMLElement>(".nav-sheet__link");
+    const cta = panel.querySelector<HTMLElement>(".nav-sheet__cta");
+    const parts = [...links, cta].filter(Boolean) as HTMLElement[];
+
+    sheetTl.current?.kill();
+
+    if (prefersReducedMotion()) {
+      gsap.set(panel, { visibility: open ? "visible" : "hidden", clearProps: "clipPath" });
+      gsap.set(parts, { clearProps: "all" });
+      return;
+    }
+
+    if (open) {
+      // Same move as the hero's call-to-action buttons: in from the left with
+      // a fade, power3.out, 0.5s; here one after another in quick order.
+      sheetTl.current = gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .set(panel, { visibility: "visible" })
+        .fromTo(
+          panel,
+          { clipPath: "inset(0% 0% 100% 0%)" },
+          { clipPath: "inset(0% 0% -20% 0%)", duration: 0.4, ease: "power4.inOut" }
+        )
+        .fromTo(
+          parts,
+          { opacity: 0, x: -40 },
+          { opacity: 1, x: 0, duration: 0.5, stagger: 0.045, clearProps: "transform,opacity" },
+          0.12
+        );
+    } else if (getComputedStyle(panel).visibility !== "hidden") {
+      sheetTl.current = gsap
+        .timeline({ defaults: { ease: "power2.in" } })
+        .to(parts, { opacity: 0, x: -40, duration: 0.22, stagger: { each: 0.02, from: "end" } }, 0)
+        .to(panel, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.32, ease: "power4.inOut" }, 0.1)
+        .set(panel, { visibility: "hidden" })
+        .set(parts, { clearProps: "all" });
+    }
+  }, [open]);
+
+  useEffect(() => () => {
+    sheetTl.current?.kill();
+  }, []);
 
   // Open menu: hold the page still, close on Escape or a tap outside, and
   // close if the screen grows to the desktop layout.
@@ -170,26 +221,35 @@ export default function Nav() {
       </div>
 
       {/* Small screens: drop-down panel under the bar */}
-      <div id={MENU_ID} className="nav-sheet" data-lenis-prevent hidden={!open}>
+      <div
+        ref={sheet}
+        id={MENU_ID}
+        className="nav-sheet"
+        data-lenis-prevent
+        inert={!open}
+        aria-hidden={!open}
+      >
         <nav aria-label="Mobile">
           <ul className="nav-sheet__list">
             {NAV_LINKS.map(({ href, label }, i) => (
-              <li key={href}>
+              <li key={href} style={{ ['--i' as string]: i }}>
                 <a
                   href={href}
                   onClick={closeForLink}
                   aria-current={active === href ? "true" : undefined}
                   className={`nav-sheet__link ${active === href ? "nav-sheet__link--active" : ""}`}
                 >
-                  <span className="nav-sheet__num" aria-hidden>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
                   {label}
                 </a>
               </li>
             ))}
           </ul>
-          <a href="#register" onClick={closeForLink} className="nav-sheet__cta btn-blade btn-blade--solid">
+          <a
+            href="#register"
+            onClick={closeForLink}
+            style={{ ['--i' as string]: NAV_LINKS.length }}
+            className="nav-sheet__cta btn-blade btn-blade--solid"
+          >
             Register Team
             <ArrowIcon />
           </a>

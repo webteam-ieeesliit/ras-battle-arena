@@ -41,8 +41,8 @@ export default function Committee() {
 
         <div className="cm-grid mt-14 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {COMMITTEE.map((member, i) => (
-            <article key={`${member.role}-${i}`} className="cm-card panel panel--hover p-3 sm:p-6">
-              <div className="panel aspect-square w-full [--cut:14px]">
+            <article key={`${member.role}-${i}`} className="cm-card panel panel--hover p-2 sm:p-3.5">
+              <div className="panel aspect-[4/5] w-full [--cut:14px]">
                 {member.photo ? (
                   <Image
                     src={member.photo}
@@ -75,7 +75,7 @@ export default function Committee() {
         </div>
 
         <p className="cm-reveal label mt-8 text-center">
-          Contact the committee.
+          Contact the committee
         </p>
       </div>
     </section>
