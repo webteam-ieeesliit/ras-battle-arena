@@ -1,22 +1,30 @@
+<!-- Title: [BA-04] Team approval queue   (or fix: / chore: / docs: ...) -->
+
+Closes #
+
 ## What changed
 
-<!-- One or two sentences. Link the issue or feature card. -->
+<!-- Two or three sentences. -->
 
-## Why
+## Backend
 
-<!-- The requirement this serves — quote the SRS ID where there is one, e.g. FR-7. -->
+<!-- Queries, server actions, SQL. Write "none" if none. -->
+
+## Frontend
+
+<!-- Screens and components. Add a phone and a desktop screenshot. -->
 
 ## How to check it
 
 <!-- Steps a reviewer can follow locally. -->
 
-- [ ] `npm run dev` and the page renders
-- [ ] Checked at mobile width (most visitors are on phones)
-- [ ] Animations still behave with `prefers-reduced-motion: reduce`
-
 ## Checklist
 
-- [ ] `npm run lint` and `npm run typecheck` pass
-- [ ] `npm test` passes
-- [ ] No real names, photos or personal contact details committed without consent
-- [ ] Placeholder content left clearly marked with `TODO`
+- [ ] Only files listed in the task were changed (otherwise explain why)
+- [ ] I followed `IMPLEMENTATION_RULES.md`
+- [ ] Every server action and route checks `requireAdmin(...)`, or is a public form with `isBot` and `allowAttempt`
+- [ ] Input is validated on the server with length limits; SQL uses parameters only
+- [ ] The task's SRS requirements and the non-functional ones are met
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` pass
+- [ ] Tried on the local database, at phone width
+- [ ] No secrets, real registrations or personal data in the code, tests or screenshots

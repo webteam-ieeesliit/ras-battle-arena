@@ -8,6 +8,14 @@ carries the event pitch, countdown, key dates, category eligibility, sponsor tie
 organizing committee and the registration call to action. The routes for the full
 multi-page site (registration, admin, brackets) are scaffolded but not yet implemented.
 
+## Contributing
+
+Read these before you start:
+
+- **[Contributing guide](CONTRIBUTING.md)**: setup, taking a task and opening a pull request
+- **[Implementation rules](IMPLEMENTATION_RULES.md)**: security, privacy and quality rules
+  every pull request must meet
+
 ## Stack
 
 - **Next.js 15** (App Router) + React 19 + TypeScript
@@ -16,8 +24,11 @@ multi-page site (registration, admin, brackets) are scaffolded but not yet imple
 
 ## Running it
 
+For the website alone. Admin and database work needs the full setup in the
+[contributing guide](CONTRIBUTING.md#1-set-up-your-computer).
+
 ```bash
-npm install
+npm ci
 npm run dev          # http://localhost:3000
 ```
 

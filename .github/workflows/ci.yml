@@ -5,15 +5,19 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
+  # Required check.
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -30,12 +34,43 @@ jobs:
       - name: Build
         run: npm run build
 
-  # Publishes main to Vercel once the checks above pass. Needs three repository
-  # secrets: VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID.
+  # Required check: every SQL file still builds a database from nothing.
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: battle
+          POSTGRES_PASSWORD: battle
+          POSTGRES_DB: battle_arena
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U battle -d battle_arena"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Apply schema, seed, migrations and development data
+        run: sh scripts/db/init.sh
+        env:
+          DB_DIR: src/lib/db
+          LOAD_DEV_DATA: "1"
+          PGHOST: localhost
+          PGUSER: battle
+          PGPASSWORD: battle
+          PGDATABASE: battle_arena
+
+  # Publishes main to Vercel once the checks above pass: the public site, then the
+  # admin portal (a second Vercel project, see ADMIN_PORTAL.md). The Vercel secrets
+  # live in the "production" environment, which only main may use, so a workflow
+  # added on another branch cannot read them.
   deploy:
-    needs: verify
+    needs: [verify, database]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: production
     # One production deployment at a time.
     concurrency:
       group: vercel-production
@@ -44,12 +79,13 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      ADMIN_PROJECT_ID: ${{ secrets.VERCEL_ADMIN_PROJECT_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
@@ -62,3 +98,14 @@ jobs:
 
       - name: Deploy
         run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      # Skipped until the VERCEL_ADMIN_PROJECT_ID secret is added.
+      - name: Deploy the admin portal
+        if: env.ADMIN_PROJECT_ID != ''
+        env:
+          VERCEL_PROJECT_ID: ${{ env.ADMIN_PROJECT_ID }}
+        run: |
+          rm -rf .vercel
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"

@@ -1,0 +1,26 @@
+# Local Postgres for development. The password is only for this local database.
+#   npm run db:up      start (builds the database on first start)
+#   npm run db:reset   wipe and rebuild, after pulling new SQL files
+#   npm run db:down    stop
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: battle
+      POSTGRES_PASSWORD: battle
+      POSTGRES_DB: battle_arena
+      LOAD_DEV_DATA: "1"
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - ./src/lib/db:/db:ro
+      - ./scripts/db/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U battle -d battle_arena"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

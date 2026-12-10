@@ -1,0 +1,32 @@
+name: PR rules
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  # Required check: keeps every change tied to a task on the board.
+  pr-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check title and linked issue
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          # Passed as variables, never pasted into the script, so a crafted
+          # title cannot run commands.
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          fail=0
+          if ! printf '%s' "$TITLE" | grep -Eq '^(\[BA-[0-9]{2}\] |(fix|chore|docs): ).+'; then
+            echo "::error::Title must look like '[BA-04] Team approval queue', or start with 'fix: ', 'chore: ' or 'docs: '."
+            fail=1
+          fi
+          if printf '%s' "$TITLE" | grep -Eq '^\[BA-' && ! printf '%s' "$BODY" | grep -Eiq '(close[sd]?|fix(es|ed)?|resolve[sd]?) +#[0-9]+'; then
+            echo "::error::A task pull request must say 'Closes #<issue number>' in its description."
+            fail=1
+          fi
+          exit $fail

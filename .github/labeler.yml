@@ -1,0 +1,19 @@
+"area: registration":
+  - changed-files:
+      - any-glob-to-any-file: ["src/app/register/**", "src/lib/db/registration*", "src/lib/email/**"]
+"area: admin":
+  - changed-files:
+      - any-glob-to-any-file: ["src/app/admin/**", "src/components/admin/**"]
+"area: bracket":
+  - changed-files:
+      - any-glob-to-any-file: ["src/app/bracket/**"]
+"area: public pages":
+  - changed-files:
+      - any-glob-to-any-file: ["src/app/(public)/**"]
+"area: database":
+  - changed-files:
+      - any-glob-to-any-file: ["src/lib/db/**/*.sql"]
+"needs lead attention":
+  - changed-files:
+      - any-glob-to-any-file:
+          [".github/**", "src/lib/auth/**", "src/lib/security/**", "src/lib/db/client.ts", "src/lib/db/**/*.sql", "package.json", "next.config.js", "docker-compose.yml"]
