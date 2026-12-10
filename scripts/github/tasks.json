@@ -1,0 +1,122 @@
+[
+  {
+    "id": "BA-01", "title": "School team registration", "area": "registration", "stream": "B", "milestone": "Registration open", "needs": [], "reqs": "FR-2, FR-3, FR-5, FR-6",
+    "backend": ["zod validation with the existing schoolRegistration rules, including consent for under-18s", "save team and members in one transaction", "friendly messages for duplicate name and closed registration (src/lib/db/errors.ts)", "call isBot, allowAttempt and notifyTeam"],
+    "frontend": ["school form with add/remove members, phone first, field errors, success screen"],
+    "files": ["src/app/register/school/**", "src/lib/db/registration-school.ts", "tests/registration-school.test.ts"],
+    "rules": ["Public form: isBot, allowAttempt and zod with a maximum length on every field", "Save with parameters in one transaction", "Ask only for what FR-3 needs; never log members' details"],
+    "done": ["A school team registers on a phone and appears in the database as pending", "Duplicate names and late entries are refused with a clear message"]
+  },
+  {
+    "id": "BA-02", "title": "University team registration", "area": "registration", "stream": "B", "milestone": "Registration open", "needs": [], "reqs": "FR-2, FR-4, FR-5, FR-6",
+    "backend": ["validation: extend the existing universityRegistration rules in your own file to require one student ID per member", "save team and members in one transaction", "friendly messages for duplicate name and closed registration", "call isBot, allowAttempt and notifyTeam"],
+    "frontend": ["university form with add/remove members, phone first, field errors, success screen"],
+    "files": ["src/app/register/university/**", "src/lib/db/registration-university.ts", "tests/registration-university.test.ts"],
+    "rules": ["Public form: isBot, allowAttempt and zod with a maximum length on every field", "Save with parameters in one transaction", "Never show or log student IDs outside the admin area"],
+    "done": ["A university team registers on a phone with a student ID per member", "Duplicate names and late entries are refused with a clear message"]
+  },
+  {
+    "id": "BA-03", "title": "Confirmation and status emails", "area": "registration", "stream": "B", "milestone": "Registration open", "needs": [], "reqs": "FR-5",
+    "backend": ["send through the chosen provider inside notifyTeam, update email_log with sent or failed", "retry action for failed emails"],
+    "frontend": ["email templates", "admin screen listing the email log with a resend button"],
+    "files": ["src/lib/email/**", "src/app/admin/emails/**", "src/lib/db/email-log.ts"],
+    "rules": ["Provider key only from EMAIL_API_KEY", "Escape team and member names in email content", "Resend needs requireAdmin('admin') and is audited; a failed email never fails a registration"],
+    "done": ["A real email arrives after registration", "A failed send is visible and can be resent; registration still succeeds"]
+  },
+  {
+    "id": "BA-04", "title": "Team approval queue", "area": "admin", "stream": "C", "milestone": "Registration open", "needs": [], "reqs": "FR-7",
+    "backend": ["list teams filtered by category and status", "approve or reject (set reviewed_at and reviewed_by), audit, notifyTeam"],
+    "frontend": ["queue with filters, team detail with members, approve and reject with a note"],
+    "files": ["src/app/admin/teams/**", "src/lib/db/admin-teams.ts"],
+    "rules": ["requireAdmin('admin') in every action; validate ids, status and note length", "Audit every approval and rejection"],
+    "done": ["An admin approves and rejects teams; editors cannot open the page"]
+  },
+  {
+    "id": "BA-05", "title": "Registration CSV export", "area": "admin", "stream": "C", "milestone": "Registration open", "needs": [], "reqs": "FR-7",
+    "backend": ["CSV route for admins only, filtered by category and status", "escape cells that start with = + - @ (spreadsheet formula injection)", "audit every export"],
+    "frontend": ["export screen with filters and a download button"],
+    "files": ["src/app/admin/export/**", "src/app/admin/api/export-csv/**", "src/lib/db/export.ts", "tests/export.test.ts"],
+    "rules": ["requireAdmin('admin') on the route", "Escape spreadsheet formulas; audit every export", "Never cache the file"],
+    "done": ["The file opens correctly in a spreadsheet", "A signed-out request gets 401"]
+  },
+  {
+    "id": "BA-06", "title": "Bracket draw generator", "area": "bracket", "stream": "D", "milestone": "Mini Battle ready", "needs": ["BA-04"], "reqs": "FR-8",
+    "backend": ["build rounds and slots per category from approved teams, with byes", "refuse to overwrite a draw that has results"],
+    "frontend": ["admin screen to preview and confirm the draw per category"],
+    "files": ["src/app/admin/draw/**", "src/lib/db/draw.ts", "tests/draw.test.ts"],
+    "rules": ["requireAdmin('admin'); validate the category id", "Write the draw in one transaction and audit it"],
+    "done": ["Any team count from 2 to 32 produces a valid bracket", "Categories never mix"]
+  },
+  {
+    "id": "BA-07", "title": "Result entry and publishing", "area": "bracket", "stream": "D", "milestone": "Mini Battle ready", "needs": ["BA-06"], "reqs": "FR-9",
+    "backend": ["save a result, publish it, move the winner into the next round", "audit"],
+    "frontend": ["admin screen per match with winner, outcome, notes and publish"],
+    "files": ["src/app/admin/results/**", "src/lib/db/results.ts", "tests/results.test.ts"],
+    "rules": ["requireAdmin('admin'); the winner must be one of the match's teams", "Audit saving and publishing"],
+    "done": ["Unpublished results are invisible publicly", "Publishing advances the winner"]
+  },
+  {
+    "id": "BA-08", "title": "Public bracket and leaderboard", "area": "bracket", "stream": "D", "milestone": "Mini Battle ready", "needs": [], "reqs": "FR-8",
+    "backend": ["read the public_bracket and public_leaderboard views only"],
+    "frontend": ["bracket and leaderboard with a tab per category, readable on phones, empty state"],
+    "files": ["src/app/bracket/**", "src/lib/db/public-bracket.ts"],
+    "rules": ["Read only the public views, so no personal data or unpublished result can appear"],
+    "done": ["Works with the development data", "Only published winners appear"]
+  },
+  {
+    "id": "BA-09", "title": "Competition settings and competition pages", "area": "public pages", "stream": "E", "milestone": "Mini Battle ready", "needs": [], "reqs": "FR-1, FR-14",
+    "backend": ["edit status, dates, registration window and details; manage categories; audit"],
+    "frontend": ["admin editor", "Competitions and Mini Battle pages driven by status", "final battle page reads its details"],
+    "files": ["src/app/admin/competitions/**", "src/app/(public)/competitions/**", "src/app/(public)/mini-battle/**", "src/app/(public)/final-battle/**", "src/app/register/page.tsx", "src/lib/db/competitions.ts"],
+    "rules": ["requireAdmin('editor'); validate dates and status", "No competition dates or details written into pages, including the registration window on /register"],
+    "done": ["Changing a status in admin changes the public page without a deploy"]
+  },
+  {
+    "id": "BA-10", "title": "Schedule manager and schedule page", "area": "public pages", "stream": "E", "milestone": "Mini Battle ready", "needs": [], "reqs": "FR-10",
+    "backend": ["add, edit, reorder and remove schedule items; audit"],
+    "frontend": ["admin editor", "public schedule page"],
+    "files": ["src/app/admin/schedule/**", "src/app/(public)/schedule/**", "src/lib/db/schedule.ts"],
+    "rules": ["requireAdmin('editor'); validate dates and text length", "No schedule dates written into pages"],
+    "done": ["An organizer changes a date without a developer"]
+  },
+  {
+    "id": "BA-11", "title": "Sponsor manager and sponsors page", "area": "public pages", "stream": "E", "milestone": "Mini Battle ready", "needs": [], "reqs": "FR-10, FR-12",
+    "backend": ["manage sponsors and tiers; only one active title sponsor; validate links; audit"],
+    "frontend": ["admin editor", "public sponsors page with every tier"],
+    "files": ["src/app/admin/sponsors/**", "src/app/(public)/sponsors/**", "src/lib/db/sponsors.ts"],
+    "rules": ["requireAdmin('editor'); accept only https links", "Every logo has alt text"],
+    "done": ["Adding a sponsor shows it on the sponsors page"]
+  },
+  {
+    "id": "BA-12", "title": "Committee manager and About page", "area": "public pages", "stream": "E", "milestone": "Mini Battle ready", "needs": [], "reqs": "FR-16",
+    "backend": ["add, edit, reorder, remove members with the photo consent flag; audit"],
+    "frontend": ["admin editor", "About page with vision, chapter and committee"],
+    "files": ["src/app/admin/committee/**", "src/app/(public)/about/**", "src/lib/db/committee.ts"],
+    "rules": ["requireAdmin('editor'); no photo without consent", "No personal phone numbers or emails"],
+    "done": ["No photo can be saved without consent", "No personal contact details are shown"]
+  },
+  {
+    "id": "BA-13", "title": "Site settings, Contact and Rules pages", "area": "public pages", "stream": "E", "milestone": "Mini Battle ready", "needs": [], "reqs": "FR-11, FR-15",
+    "backend": ["edit contact emails, social links and rulebook link in site_settings; audit"],
+    "frontend": ["admin editor", "Contact page", "Rules page with summary and PDF download"],
+    "files": ["src/app/admin/settings/**", "src/app/(public)/contact/**", "src/app/(public)/rules/**", "src/lib/db/settings.ts", "public/rulebook.pdf"],
+    "rules": ["requireAdmin('editor'); accept only https links and valid emails", "Contacts come from the database, not the code"],
+    "done": ["Contacts change without a deploy", "Rules page works with and without a rulebook"]
+  },
+  {
+    "id": "BA-14", "title": "Landing page reads the database", "area": "public pages", "stream": "F", "milestone": "Mini Battle ready", "needs": ["BA-10", "BA-11", "BA-12"], "reqs": "FR-10",
+    "backend": ["load timeline, sponsors and committee for the landing page, cached, with content.ts as fallback"],
+    "frontend": ["feed the existing sections without changing their design"],
+    "files": ["src/app/(public)/page.tsx", "src/components/sections/**", "src/lib/content.ts", "src/lib/db/landing.ts"],
+    "rules": ["Read public data only; no personal data", "content.ts is only the fallback"],
+    "done": ["Admin edits appear on the landing page", "The page still renders if the database is down"]
+  },
+  {
+    "id": "BA-15", "title": "Mobile speed, accessibility and share previews", "area": "public pages", "stream": "F", "milestone": "Mini Battle ready", "needs": ["BA-14"], "reqs": "NFR",
+    "backend": ["page metadata and social share image"],
+    "frontend": ["meet the under 3 s mobile goal, fix contrast, alt text and keyboard issues"],
+    "files": ["src/app/layout.tsx", "src/app/opengraph-image.*", "src/styles/**", "src/components/sections/hero/**"],
+    "rules": ["No third-party scripts; the content security policy stays as strict as it is"],
+    "done": ["Lighthouse mobile report attached", "Shared links show a preview"]
+  }
+]

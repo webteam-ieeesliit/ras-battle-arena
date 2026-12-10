@@ -1,0 +1,16 @@
+name: Label pull requests
+
+# pull_request_target can add labels to pull requests from forks. This workflow
+# must never check out or run the pull request's code.
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v7

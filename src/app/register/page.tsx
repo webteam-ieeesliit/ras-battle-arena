@@ -4,6 +4,10 @@ import {
   REGISTRATION_CLOSES,
 } from "@/lib/validation/registration";
 import CountdownTimer from "@/components/sections/CountdownTimer";
+import StarButton from "@/components/ui/StarButton";
+
+// Open or closed depends on the moment of the visit, not of the build.
+export const dynamic = "force-dynamic";
 
 /**
  * Registration entry point. The form itself is the next build phase
@@ -22,13 +26,20 @@ export default function RegisterPage() {
 
         <p className="mt-5 text-light-grey">
           {open
-            ? "The entry form is being finalised. Email the committee and we will send it to you directly."
+            ? "Choose your category to enter."
             : `Entries open ${REGISTRATION_OPENS.toLocaleDateString("en-GB", {
                 day: "numeric",
                 month: "long",
                 year: "numeric",
               })} and close on 31 January 2027.`}
         </p>
+
+        {open ? (
+          <div className="btn-group mt-8 flex flex-wrap justify-center gap-3">
+            <StarButton href="/register/school">School team</StarButton>
+            <StarButton href="/register/university">University team</StarButton>
+          </div>
+        ) : null}
 
         {/* Counts down to the opening, then to the close once entries are open */}
         <div className="mt-8">
