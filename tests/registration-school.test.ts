@@ -3,7 +3,7 @@ import { schoolEntry } from "../src/app/register/fields";
 
 const entry = {
   category: "school",
-  teamName: " Sumo Team ",
+  teamName: "Sumo Team",
   contactEmail: " team@example.com ",
   schoolName: "Example School",
   supervisorName: "Example Teacher",
@@ -18,6 +18,14 @@ describe("school registration form", () => {
     expect(parsed.teamName).toBe("Sumo Team");
     expect(parsed.contactEmail).toBe("team@example.com");
     expect(parsed.members[0].age).toBe(13);
+  });
+
+  it("gives team names with repeated spaces the same value before length validation", () => {
+    const canonical = schoolEntry.parse({ ...entry, teamName: "QA Team" }).teamName;
+    expect(schoolEntry.parse({ ...entry, teamName: " QA  Team " }).teamName).toBe(canonical);
+    expect(schoolEntry.parse({ ...entry, teamName: "QA" + " ".repeat(60) + "Team" }).teamName)
+      .toBe(canonical);
+    expect(schoolEntry.safeParse({ ...entry, teamName: "A".repeat(61) }).success).toBe(false);
   });
 
   it("requires consent for under-18s and accepts adult-only school teams without it", () => {

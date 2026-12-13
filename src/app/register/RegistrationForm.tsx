@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
-import type { InputHTMLAttributes } from "react";
-import { Field, FormMessage, Honeypot, SubmitButton, type FormState } from "@/components/ui/form";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import type { FormEvent, InputHTMLAttributes } from "react";
+import { Field, FormMessage, Honeypot, SubmitButton } from "@/components/ui/form";
+import type { RegistrationFormState } from "./submission";
 
 type Category = "school" | "university";
-type Action = (state: FormState, form: FormData) => Promise<FormState>;
+type Action = (state: RegistrationFormState, form: FormData) => Promise<RegistrationFormState>;
 type Input = InputHTMLAttributes<HTMLInputElement> & { label: string; name: string };
 
 export default function RegistrationForm({ category, action }: { category: Category; action: Action }) {
@@ -19,8 +20,15 @@ export default function RegistrationForm({ category, action }: { category: Categ
   const school = category === "school";
 
   useEffect(() => {
-    if (state.ok) receipt.current?.focus();
-  }, [state.ok]);
+    if (state.ok || state.closed) receipt.current?.focus();
+  }, [state.ok, state.closed]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    // Dispatch without React's form reset so a retry retains the consent choice.
+    startTransition(() => submit(data));
+  }
 
   function field(input: Input, key = input.name, errorKey = input.name) {
     const error = state.errors?.[errorKey];
@@ -39,10 +47,12 @@ export default function RegistrationForm({ category, action }: { category: Categ
     );
   }
 
-  if (state.ok) {
+  if (state.ok || state.closed) {
     return (
       <div className="card-bento max-w-2xl space-y-4 p-5 sm:p-8">
-        <h2 ref={receipt} tabIndex={-1} className="font-display text-xl text-off-white">Registration received</h2>
+        <h2 ref={receipt} tabIndex={-1} className="font-display text-xl text-off-white">
+          {state.ok ? "Registration received" : "Registration closed"}
+        </h2>
         <FormMessage state={state} />
         <Link href="/" className="text-light-grey underline hover:text-orange">Back to Battle Arena</Link>
       </div>
@@ -50,7 +60,7 @@ export default function RegistrationForm({ category, action }: { category: Categ
   }
 
   return (
-    <form action={submit} className="card-bento max-w-2xl p-5 sm:p-8">
+    <form action={submit} onSubmit={handleSubmit} className="card-bento max-w-2xl p-5 sm:p-8">
       <Honeypot />
       <fieldset disabled={pending} className="min-w-0 space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">

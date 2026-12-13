@@ -3,11 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 import ArrowIcon from "@/components/ui/ArrowIcon";
 import { EVENT } from "@/lib/content";
-import {
-  REGISTRATION_CLOSES,
-  REGISTRATION_OPENS,
-  registrationIsOpen,
-} from "@/lib/validation/registration";
+import { getSchoolRegistrationWindow } from "@/lib/db/registration-school";
 import RegistrationForm from "../RegistrationForm";
 import { registerSchool } from "./actions";
 import styles from "./school-registration.module.css";
@@ -21,10 +17,24 @@ const eventDate = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Colombo",
 });
 
-export default function SchoolRegistrationPage() {
-  const now = new Date();
-  const open = registrationIsOpen(now);
-  const upcoming = now < REGISTRATION_OPENS;
+export default async function SchoolRegistrationPage() {
+  const window = await getSchoolRegistrationWindow().catch(() => null);
+  const open = window?.status === "open";
+  const upcoming = window?.status === "upcoming";
+
+  let status = "Entries closed";
+  let closedTitle = "Registration is currently unavailable";
+  let closedMessage = "Please check back for registration dates.";
+
+  if (window) {
+    const opens = eventDate.format(window.opensAt);
+    const closes = eventDate.format(window.closesAt);
+    status = open ? "Entries open" : upcoming ? "Opens " + opens : "Entries closed";
+    closedTitle = upcoming ? "Registration opens soon" : "Registration has closed";
+    closedMessage = upcoming
+      ? "School entries open on " + opens + " and close on " + closes + "."
+      : "School entries closed on " + closes + ".";
+  }
 
   return (
     <>
@@ -64,7 +74,7 @@ export default function SchoolRegistrationPage() {
               </h1>
               <p className={styles.intro}>Enter your school team in the Mini Battle robot sumo competition.</p>
               <p className={styles.status} data-open={open}>
-                {open ? "Entries open" : upcoming ? "Opens " + eventDate.format(REGISTRATION_OPENS) : "Entries closed"}
+                {status}
               </p>
             </div>
           </section>
@@ -80,12 +90,8 @@ export default function SchoolRegistrationPage() {
                 </div>
               ) : (
                 <div className={styles.closed}>
-                  <h3>{upcoming ? "Registration opens soon" : "Registration has closed"}</h3>
-                  <p>
-                    {upcoming
-                      ? "School entries open on " + eventDate.format(REGISTRATION_OPENS) + " and close on " + eventDate.format(REGISTRATION_CLOSES) + "."
-                      : "School entries closed on " + eventDate.format(REGISTRATION_CLOSES) + "."}
-                  </p>
+                  <h3>{closedTitle}</h3>
+                  <p>{closedMessage}</p>
                   <Link href="/register" className="btn-blade btn-blade--outline">
                     View registration dates <ArrowIcon />
                   </Link>
@@ -104,10 +110,10 @@ export default function SchoolRegistrationPage() {
                   <dt>Venue</dt>
                   <dd>{EVENT.venue}</dd>
                 </div>
-                {open && (
+                {open && window && (
                   <div>
                     <dt>Registration closes</dt>
-                    <dd>{eventDate.format(REGISTRATION_CLOSES)}</dd>
+                    <dd>{eventDate.format(window.closesAt)}</dd>
                   </div>
                 )}
               </dl>

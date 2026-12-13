@@ -10,6 +10,9 @@ const member = z.object({ name, age: z.coerce.number().int().min(10).max(80) });
 
 export const schoolEntry = schoolRegistration.extend({
   ...baseFields,
+  teamName: z.string()
+    .transform((value) => value.trim().replace(/\s+/g, " "))
+    .pipe(baseFields.teamName),
   schoolName: name,
   supervisorName: name,
   supervisorPhone: z.string().trim().min(7).max(25)
