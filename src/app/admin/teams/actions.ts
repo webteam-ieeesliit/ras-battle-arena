@@ -40,16 +40,24 @@ export async function reviewTeamAction(
       if (result.reason === "not_found") {
         return { message: "That team could not be found." };
       }
+      if (result.reason === "in_match") {
+        return {
+          message: "Cannot reject this team because it is already scheduled in a match.",
+        };
+      }
       return {
         message: "Another active team in this category already uses that name.",
       };
     }
 
     // Rule R12 (Availability): a failed email must never fail approval or rejection.
-    try {
-      await notifyTeam(teamId, status === "approved" ? "team_approved" : "team_rejected");
-    } catch {
-      // Email failure is intentionally swallowed here; BA-03 handles retries in email_log.
+    // Only queue a status email when the team's status actually changed.
+    if (result.statusChanged) {
+      try {
+        await notifyTeam(teamId, status === "approved" ? "team_approved" : "team_rejected");
+      } catch {
+        // Email failure is intentionally swallowed here; BA-03 handles retries in email_log.
+      }
     }
 
     revalidatePath("/admin/teams");
@@ -57,10 +65,11 @@ export async function reviewTeamAction(
 
     return {
       ok: true,
-      message:
-        status === "approved"
+      message: result.statusChanged
+        ? status === "approved"
           ? `Approved "${result.teamName}".`
-          : `Rejected "${result.teamName}".`,
+          : `Rejected "${result.teamName}".`
+        : `Updated review note for "${result.teamName}".`,
     };
   } catch {
     return { message: "Could not save your decision. Please try again." };

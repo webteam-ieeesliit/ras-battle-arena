@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 function formatDateTime(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Colombo",
     day: "2-digit",
     month: "short",
     year: "numeric",

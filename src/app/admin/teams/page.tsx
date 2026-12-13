@@ -21,6 +21,7 @@ function buildFilterHref(category: string | null, status: TeamStatus | null): st
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Colombo",
     day: "2-digit",
     month: "short",
     year: "numeric",

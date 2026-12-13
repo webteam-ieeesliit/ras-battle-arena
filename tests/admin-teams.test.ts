@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { Query } from "../src/lib/db/client";
+import { reviewTeamInTransaction, type AuditWriter } from "../src/app/admin/teams/review";
 import {
   REVIEW_NOTE_MAX,
   parseCategoryFilter,
@@ -85,5 +87,101 @@ describe("admin team queue validation (BA-04)", () => {
     expect(parseCategoryFilter("university", slugs)).toBe("university");
     expect(parseCategoryFilter("unknown", slugs)).toBeNull();
     expect(parseCategoryFilter(undefined, slugs)).toBeNull();
+  });
+});
+
+describe("admin team review rules (BA-04)", () => {
+  it("refuses to reject a team that is already in a match (fix #1)", async () => {
+    const executedSql: string[] = [];
+    const auditCalls: string[] = [];
+    const mockAudit: AuditWriter = async (_actor, action) => {
+      auditCalls.push(action);
+    };
+    const mockQuery: Query = async (sql) => {
+      executedSql.push(sql);
+      if (sql.includes("from teams")) {
+        return [{ id: VALID_ID, team_name: "Iron Wolves", status: "approved" }] as never;
+      }
+      if (sql.includes("from matches")) {
+        return [{ id: "match-1" }] as never;
+      }
+      throw new Error(`Unexpected SQL: ${sql}`);
+    };
+
+    const result = await reviewTeamInTransaction(mockQuery, mockAudit, {
+      teamId: VALID_ID,
+      status: "rejected",
+      note: "Attempted rejection",
+      reviewerEmail: "admin@example.com",
+    });
+
+    expect(result).toEqual({ ok: false, reason: "in_match" });
+    expect(executedSql.some((s) => s.includes("update teams"))).toBe(false);
+    expect(auditCalls).toEqual([]);
+  });
+
+  it("allows rejecting a team that is not in any match and reports statusChanged", async () => {
+    const auditCalls: string[] = [];
+    const mockAudit: AuditWriter = async (_actor, action) => {
+      auditCalls.push(action);
+    };
+    const mockQuery: Query = async (sql) => {
+      if (sql.includes("from teams")) {
+        return [{ id: VALID_ID, team_name: "New Sparks", status: "pending" }] as never;
+      }
+      if (sql.includes("from matches")) {
+        return [] as never;
+      }
+      if (sql.includes("update teams")) {
+        return [{ id: VALID_ID, team_name: "New Sparks", status: "rejected" }] as never;
+      }
+      throw new Error(`Unexpected SQL: ${sql}`);
+    };
+
+    const result = await reviewTeamInTransaction(mockQuery, mockAudit, {
+      teamId: VALID_ID,
+      status: "rejected",
+      note: "Incomplete details",
+      reviewerEmail: "admin@example.com",
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      teamName: "New Sparks",
+      status: "rejected",
+      statusChanged: true,
+    });
+    expect(auditCalls).toEqual(["team.reject"]);
+  });
+
+  it("reports statusChanged=false when updating an already-approved team (fix #4)", async () => {
+    const auditCalls: string[] = [];
+    const mockAudit: AuditWriter = async (_actor, action) => {
+      auditCalls.push(action);
+    };
+    const mockQuery: Query = async (sql) => {
+      if (sql.includes("from teams")) {
+        return [{ id: VALID_ID, team_name: "Iron Wolves", status: "approved" }] as never;
+      }
+      if (sql.includes("update teams")) {
+        return [{ id: VALID_ID, team_name: "Iron Wolves", status: "approved" }] as never;
+      }
+      throw new Error(`Unexpected SQL: ${sql}`);
+    };
+
+    const result = await reviewTeamInTransaction(mockQuery, mockAudit, {
+      teamId: VALID_ID,
+      status: "approved",
+      note: "Updated note only",
+      reviewerEmail: "admin@example.com",
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      teamName: "Iron Wolves",
+      status: "approved",
+      statusChanged: false,
+    });
+    expect(auditCalls).toEqual(["team.approve"]);
   });
 });
