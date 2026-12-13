@@ -8,17 +8,57 @@ const baseFields = {
 const name = z.string().trim().min(2, "Enter at least 2 characters.").max(120);
 const member = z.object({ name, age: z.coerce.number().int().min(10).max(80) });
 
-export const schoolEntry = schoolRegistration.extend({
-  ...baseFields,
-  teamName: z.string()
+const nameMessage = "Enter a name using letters only.";
+const letterMessage = "Include at least one letter.";
+const phoneMessage = "Enter a valid phone number.";
+const emailMessage = "Enter a valid email address.";
+const ageMessage = "Age must be a whole number from 13 to 19.";
+const letter = /\p{L}/u;
+// Marks and joiners after a combining mark support names written in Indic scripts.
+const nameCharacters = /^(?:[\p{L}\p{M} .'-]|(?<=\p{M})[\u200C\u200D](?=\p{L}))+$/u;
+const phoneCharacters = /^\+?(?:\([0-9]+\)|[0-9])(?:[0-9]|[ .-](?=[0-9(])|\([0-9]+\))*$/;
+
+const personName = z.string({ error: nameMessage }).trim()
+  .max(120, "Use 120 characters or fewer.")
+  .refine((value) => letter.test(value) && nameCharacters.test(value), nameMessage)
+  .refine((value) => Array.from(value).length >= 2, "Enter at least 2 characters.");
+
+function organizationName(max: number) {
+  return z.string({ error: letterMessage })
+    .refine((value) => letter.test(value), letterMessage)
+    .refine((value) => Array.from(value).length >= 2, "Enter at least 2 characters.")
+    .max(max, "Use " + max + " characters or fewer.");
+}
+
+export const schoolFieldValidation = {
+  teamName: z.string({ error: letterMessage })
     .transform((value) => value.trim().replace(/\s+/g, " "))
-    .pipe(baseFields.teamName),
-  schoolName: name,
-  supervisorName: name,
-  supervisorPhone: z.string().trim().min(7).max(25)
-    .regex(/^\+?[\d ().-]*\d[\d ().-]*$/, "Enter a valid phone number.")
-    .refine((phone) => phone.replace(/\D/g, "").length >= 7, "Enter a valid phone number."),
-  members: z.array(member.extend({ age: z.coerce.number().int().min(13).max(19) })).min(1).max(5),
+    .pipe(organizationName(60)),
+  schoolName: z.string({ error: letterMessage }).trim().pipe(organizationName(120)),
+  supervisorName: personName,
+  memberName: personName,
+  supervisorPhone: z.string({ error: phoneMessage }).trim().max(25, phoneMessage)
+    .refine((phone) => {
+      const digits = phone.replace(/\D/g, "");
+      return phoneCharacters.test(phone) && digits.length >= 7 && /[1-9]/.test(digits);
+    }, phoneMessage),
+  contactEmail: z.string({ error: emailMessage }).trim().max(254, emailMessage).email(emailMessage),
+  memberAge: z.preprocess(
+    (value) => typeof value === "string" && /^[0-9]+$/.test(value.trim()) ? Number(value) : value,
+    z.number({ error: ageMessage }).int(ageMessage).min(13, ageMessage).max(19, ageMessage)
+  ),
+};
+
+export const schoolEntry = schoolRegistration.extend({
+  teamName: schoolFieldValidation.teamName,
+  contactEmail: schoolFieldValidation.contactEmail,
+  schoolName: schoolFieldValidation.schoolName,
+  supervisorName: schoolFieldValidation.supervisorName,
+  supervisorPhone: schoolFieldValidation.supervisorPhone,
+  members: z.array(z.object({
+    name: schoolFieldValidation.memberName,
+    age: schoolFieldValidation.memberAge,
+  })).min(1, "Add at least one team member.").max(5, "Add no more than five team members."),
 }).refine(
   (entry) => entry.consentConfirmed || entry.members.every((person) => person.age >= 18),
   { path: ["consentConfirmed"], message: "Confirm teacher or guardian consent for members under 18." }
