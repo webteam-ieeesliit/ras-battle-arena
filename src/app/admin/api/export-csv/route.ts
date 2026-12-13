@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth/middleware";
 import { audit } from "@/lib/db/audit";
-import { getExportTeams } from "@/lib/db/export";
+import { getExportMemberRows } from "@/lib/db/export";
 import { buildExportFilename, buildRegistrationsCsv, exportFilterSchema } from "./csv";
 
 export const dynamic = "force-dynamic";
@@ -33,13 +33,15 @@ export async function GET(request: NextRequest) {
   const { category, status } = parsed.data;
 
   try {
-    const rows = await getExportTeams({ categorySlug: category, status });
+    const rows = await getExportMemberRows({ categorySlug: category, status });
+    const teamCount = new Set(rows.map((r) => r.team_id)).size;
     const csv = buildRegistrationsCsv(rows);
     const filename = buildExportFilename(category, status);
 
     await audit(session.email, "registrations.export", "teams", undefined, {
       category: category ?? "all",
       status: status ?? "all",
+      team_count: teamCount,
       row_count: rows.length,
     });
 

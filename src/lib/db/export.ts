@@ -13,14 +13,8 @@ export type ExportCategoryOption = {
   form_type: "school" | "university";
 };
 
-export type ExportMember = {
-  full_name: string;
-  age: number | null;
-  student_id: string | null;
-};
-
-export type ExportTeamRow = {
-  id: string;
+export type ExportMemberRow = {
+  team_id: string;
   team_name: string;
   category_name: string;
   category_slug: string;
@@ -33,18 +27,19 @@ export type ExportTeamRow = {
   consent_confirmed: boolean | null;
   university: string | null;
   faculty: string | null;
+  member_name: string | null;
+  member_age: number | null;
+  member_student_id: string | null;
   review_note: string | null;
   reviewed_by: string | null;
   reviewed_at: Date | null;
   created_at: Date;
-  members: ExportMember[];
 };
 
-export type ExportSummary = {
-  total: number;
-  pending: number;
-  approved: number;
-  rejected: number;
+export type ExportCountBucket = {
+  category_slug: string;
+  status: ExportStatus;
+  count: number;
 };
 
 export async function listExportCategories(): Promise<ExportCategoryOption[]> {
@@ -56,23 +51,27 @@ export async function listExportCategories(): Promise<ExportCategoryOption[]> {
   );
 }
 
-export async function getExportSummary(): Promise<ExportSummary> {
-  const [row] = await query<ExportSummary>(
-    `select count(*)::int as total,
-            count(*) filter (where status = 'pending')::int as pending,
-            count(*) filter (where status = 'approved')::int as approved,
-            count(*) filter (where status = 'rejected')::int as rejected
-       from teams`
+export async function getExportCountBuckets(): Promise<ExportCountBucket[]> {
+  return query<ExportCountBucket>(
+    `select cat.slug as category_slug,
+            t.status,
+            count(*)::int as count
+       from teams t
+       join categories cat on cat.id = t.category_id
+      group by cat.slug, t.status`
   );
-  return row ?? { total: 0, pending: 0, approved: 0, rejected: 0 };
 }
 
-export async function getExportTeams(filter: {
+/**
+ * Returns one row per team member, repeating the team's details on each row.
+ * Teams with no members still appear once with null member columns.
+ */
+export async function getExportMemberRows(filter: {
   categorySlug: string | null;
   status: ExportStatus | null;
-}): Promise<ExportTeamRow[]> {
-  return query<ExportTeamRow>(
-    `select t.id,
+}): Promise<ExportMemberRow[]> {
+  return query<ExportMemberRow>(
+    `select t.id as team_id,
             t.team_name,
             cat.name as category_name,
             cat.slug as category_slug,
@@ -85,28 +84,23 @@ export async function getExportTeams(filter: {
             t.consent_confirmed,
             t.university,
             t.faculty,
+            tm.full_name as member_name,
+            tm.age as member_age,
+            tm.student_id as member_student_id,
             t.review_note,
             t.reviewed_by,
             t.reviewed_at,
-            t.created_at,
-            coalesce(
-              json_agg(
-                json_build_object(
-                  'full_name', tm.full_name,
-                  'age', tm.age,
-                  'student_id', tm.student_id
-                )
-                order by tm.created_at asc, tm.full_name asc
-              ) filter (where tm.id is not null),
-              '[]'::json
-            ) as members
+            t.created_at
        from teams t
        join categories cat on cat.id = t.category_id
        left join team_members tm on tm.team_id = t.id
       where ($1::text is null or cat.slug = $1)
         and ($2::team_status is null or t.status = $2)
-      group by t.id, cat.name, cat.slug, cat.form_type, cat.sort_order
-      order by cat.sort_order asc, t.created_at asc`,
+      order by cat.sort_order asc,
+               t.created_at asc,
+               t.id asc,
+               tm.created_at asc,
+               tm.full_name asc`,
     [filter.categorySlug, filter.status]
   );
 }

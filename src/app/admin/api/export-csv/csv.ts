@@ -1,7 +1,8 @@
 import { z } from "zod";
-import type { ExportMember, ExportTeamRow } from "@/lib/db/export";
+import type { ExportMemberRow } from "@/lib/db/export";
 
 export const EXPORT_STATUSES = ["pending", "approved", "rejected"] as const;
+export const SRI_LANKA_TIME_ZONE = "Asia/Colombo";
 
 export const exportFilterSchema = z.object({
   category: z
@@ -21,37 +22,70 @@ export const exportFilterSchema = z.object({
     .transform((v) => (v === "" ? null : (v as (typeof EXPORT_STATUSES)[number]))),
 });
 
+const datePartsFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: SRI_LANKA_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function getSriLankaParts(date: Date): Record<string, string> {
+  const parts: Record<string, string> = {};
+  for (const part of datePartsFormatter.formatToParts(date)) {
+    if (part.type !== "literal") parts[part.type] = part.value;
+  }
+  return parts;
+}
+
+/** Format a Date as YYYY-MM-DD in Sri Lanka time (Asia/Colombo, UTC+05:30). */
+export function formatSriLankaDate(date: Date): string {
+  const p = getSriLankaParts(date);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+/** Format a Date as YYYY-MM-DD HH:mm:ss in Sri Lanka time (Asia/Colombo, UTC+05:30). */
+export function formatSriLankaDateTime(date: Date): string {
+  const p = getSriLankaParts(date);
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+}
+
 /**
- * Neutralize spreadsheet formula injection (Rule R6) and quote per RFC 4180.
- * Cells starting with =, +, -, @ (or leading tab/CR/whitespace followed by one)
+ * Neutralize spreadsheet formula injection (Rule R6) and quote EVERY cell per RFC 4180.
+ * Cells starting with =, +, -, @ (or leading tab/CR/spaces followed by one)
  * are prefixed with a single quote so Excel / Sheets treat them as plain text.
  */
 export function escapeCsvCell(value: string | number | boolean | Date | null | undefined): string {
-  if (value === null || value === undefined) return "";
+  if (value === null || value === undefined) return '""';
 
-  let text = value instanceof Date ? value.toISOString() : String(value);
+  let text = value instanceof Date ? formatSriLankaDateTime(value) : String(value);
 
-  // Guard against formula triggers at start of cell (including after leading tabs/spaces/CR).
   if (/^[\t\r ]*[=+\-@]/.test(text) || /^[\t\r]/.test(text)) {
     text = `'${text}`;
   }
 
-  if (/[",\r\n]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
-  }
-
-  return text;
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
-export function formatMembersList(members: ExportMember[]): string {
-  return members
-    .map((m) => {
-      const parts = [m.full_name];
-      if (m.age !== null && m.age !== undefined) parts.push(`age ${m.age}`);
-      if (m.student_id) parts.push(m.student_id);
-      return parts.join(" | ");
-    })
-    .join("; ");
+/**
+ * Format phone numbers so Excel and Google Sheets open them as text verbatim
+ * (preserving leading zeros like 0700000000 and preventing 7E+08 scientific notation).
+ * Only wraps validated phone-character strings in ="..."; any unexpected text falls
+ * back to escapeCsvCell so untrusted input can never become an executable formula.
+ */
+export function formatPhoneCsvCell(phone: string | null | undefined): string {
+  if (phone === null || phone === undefined) return '""';
+  const trimmed = phone.trim();
+  if (trimmed === "") return '""';
+
+  if (/^[0-9+\-().\s]+$/.test(trimmed)) {
+    return `"=""${trimmed}"""`;
+  }
+
+  return escapeCsvCell(phone);
 }
 
 export const CSV_HEADERS = [
@@ -65,38 +99,41 @@ export const CSV_HEADERS = [
   "Under-18 Consent",
   "University",
   "Faculty",
-  "Member Count",
-  "Members",
-  "Registered At",
+  "Member Name",
+  "Member Age",
+  "Student ID",
+  "Registered At (SLST)",
   "Reviewed By",
-  "Reviewed At",
+  "Reviewed At (SLST)",
   "Review Note",
 ] as const;
 
-export function buildRegistrationsCsv(rows: ExportTeamRow[]): string {
+export function buildRegistrationsCsv(rows: ExportMemberRow[]): string {
   const lines: string[] = [CSV_HEADERS.map((h) => escapeCsvCell(h)).join(",")];
 
   for (const row of rows) {
-    const members = Array.isArray(row.members) ? row.members : [];
-    const values = [
-      row.team_name,
-      row.category_name,
-      row.status,
-      row.contact_email,
-      row.school_name,
-      row.supervisor_name,
-      row.supervisor_phone,
-      row.consent_confirmed === null ? "" : row.consent_confirmed ? "Yes" : "No",
-      row.university,
-      row.faculty,
-      members.length,
-      formatMembersList(members),
-      row.created_at ? new Date(row.created_at) : null,
-      row.reviewed_by,
-      row.reviewed_at ? new Date(row.reviewed_at) : null,
-      row.review_note,
+    const cells = [
+      escapeCsvCell(row.team_name),
+      escapeCsvCell(row.category_name),
+      escapeCsvCell(row.status),
+      escapeCsvCell(row.contact_email),
+      escapeCsvCell(row.school_name),
+      escapeCsvCell(row.supervisor_name),
+      formatPhoneCsvCell(row.supervisor_phone),
+      escapeCsvCell(
+        row.consent_confirmed === null ? "" : row.consent_confirmed ? "Yes" : "No"
+      ),
+      escapeCsvCell(row.university),
+      escapeCsvCell(row.faculty),
+      escapeCsvCell(row.member_name),
+      escapeCsvCell(row.member_age),
+      escapeCsvCell(row.member_student_id),
+      escapeCsvCell(row.created_at ? new Date(row.created_at) : null),
+      escapeCsvCell(row.reviewed_by),
+      escapeCsvCell(row.reviewed_at ? new Date(row.reviewed_at) : null),
+      escapeCsvCell(row.review_note),
     ];
-    lines.push(values.map((v) => escapeCsvCell(v)).join(","));
+    lines.push(cells.join(","));
   }
 
   // UTF-8 BOM helps Excel open non-ASCII names cleanly.
@@ -108,7 +145,7 @@ export function buildExportFilename(
   status: string | null,
   now: Date = new Date()
 ): string {
-  const date = now.toISOString().slice(0, 10);
+  const date = formatSriLankaDate(now);
   const parts = ["battle-arena-registrations"];
   if (category) parts.push(category);
   if (status) parts.push(status);
