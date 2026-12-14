@@ -38,16 +38,17 @@ describe("registration validation", () => {
   });
 
   it("requires student IDs on a university entry", () => {
-    const result = registrationSchema.safeParse({
+    const entry = {
       category: "university",
       teamName: "Torque",
       contactEmail: "team@uni.lk",
       university: "SLIIT",
       faculty: "Computing",
-      studentIds: [],
-      members: [{ name: "Sanduni", age: 21 }],
-    });
-    expect(result.success).toBe(false);
+      studentIds: ["ID1234"],
+      members: [{ name: "Sanduni" }],
+    };
+    expect(registrationSchema.safeParse(entry).success).toBe(true);
+    expect(registrationSchema.safeParse({ ...entry, studentIds: [] }).success).toBe(false);
   });
 
   it("is open only between 16 Dec 2026 and 31 Jan 2027", () => {

@@ -5,7 +5,6 @@ import { schoolFieldValidation } from "../fields";
 const {
   teamName, contactEmail, memberName, schoolName: institutionName,
 } = schoolFieldValidation;
-const ageMessage = "Age must be a whole number from 10 to 80.";
 const studentIdMessage = "Enter a valid student ID with at least 3 characters.";
 
 export const universityFieldValidation = {
@@ -14,10 +13,6 @@ export const universityFieldValidation = {
   university: institutionName,
   faculty: institutionName,
   memberName,
-  memberAge: z.preprocess(
-    (value) => typeof value === "string" && /^[0-9]+$/.test(value.trim()) ? Number(value) : value,
-    z.number({ error: ageMessage }).int(ageMessage).min(10, ageMessage).max(80, ageMessage)
-  ),
   studentId: z.string({ error: studentIdMessage }).trim()
     .min(3, studentIdMessage)
     .max(64, "Use 64 characters or fewer for the student ID.")
@@ -31,7 +26,6 @@ export const universityTeamEntry = universityRegistration.omit({ studentIds: tru
   faculty: universityFieldValidation.faculty,
   members: z.array(z.object({
     name: universityFieldValidation.memberName,
-    age: universityFieldValidation.memberAge,
     studentId: universityFieldValidation.studentId,
   })).min(1, "Add at least one team member.").max(5, "Add no more than five team members."),
 }).superRefine(({ members }, context) => {
@@ -48,3 +42,18 @@ export const universityTeamEntry = universityRegistration.omit({ studentIds: tru
     ids.add(normalized);
   });
 });
+
+export function readUniversityFields(form: FormData) {
+  const ids = form.getAll("studentId");
+  return {
+    category: "university",
+    teamName: form.get("teamName"),
+    contactEmail: form.get("contactEmail"),
+    university: form.get("university"),
+    faculty: form.get("faculty"),
+    members: form.getAll("memberName").slice(0, 6).map((name, index) => ({
+      name,
+      studentId: ids[index],
+    })),
+  };
+}

@@ -96,7 +96,6 @@ export default function UniversityRegistrationForm() {
               <legend className="px-1 font-semibold text-off-white">Member {index + 1}</legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 {renderField({ label: "Full name", name: "memberName", maxLength: 120 }, { id, property: "name" })}
-                {renderField({ label: "Age", name: "memberAge", inputMode: "numeric" }, { id, property: "age" })}
                 {renderField({ label: "Student ID", name: "studentId", maxLength: 64 }, { id, property: "studentId" })}
               </div>
               {members.length > 1 && (

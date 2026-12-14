@@ -30,9 +30,9 @@ export async function saveUniversityTeam(entry: z.infer<typeof universityTeamEnt
     if (!team) throw new Error("REGISTRATION_CLOSED");
 
     await q(
-      `insert into team_members (team_id, full_name, age, student_id)
-       select $1, member.name, member.age, member."studentId"
-         from jsonb_to_recordset($2::jsonb) as member(name text, age int, "studentId" text)`,
+      `insert into team_members (team_id, full_name, student_id)
+       select $1, member.name, member."studentId"
+         from jsonb_to_recordset($2::jsonb) as member(name text, "studentId" text)`,
       [team.id, JSON.stringify(entry.members)]
     );
     return team.id;

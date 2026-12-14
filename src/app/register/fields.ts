@@ -6,7 +6,6 @@ const baseFields = {
   contactEmail: z.string().trim().max(254).email("Enter a valid email address."),
 };
 const name = z.string().trim().min(2, "Enter at least 2 characters.").max(120);
-const member = z.object({ name, age: z.coerce.number().int().min(10).max(80) });
 
 const nameMessage = "Enter a name using letters only.";
 const letterMessage = "Include at least one letter.";
@@ -15,7 +14,7 @@ const emailMessage = "Enter a valid email address.";
 const ageMessage = "Age must be a whole number from 13 to 19.";
 const letter = /\p{L}/u;
 // Marks and joiners after a combining mark support names written in Indic scripts.
-const nameCharacters = /^(?:[\p{L}\p{M} .'-]|(?<=\p{M})[\u200C\u200D](?=\p{L}))+$/u;
+const nameCharacters = /^(?:[\p{L}\p{M} .'’-]|(?<=\p{M})[\u200C\u200D](?=\p{L}))+$/u;
 const phoneCharacters = /^\+?(?:\([0-9]+\)|[0-9])(?:[0-9]|[ .-](?=[0-9(])|\([0-9]+\))*$/;
 
 const personName = z.string({ error: nameMessage }).trim()
@@ -68,7 +67,8 @@ export const universityEntry = universityRegistration.omit({ studentIds: true })
   ...baseFields,
   university: name,
   faculty: name,
-  members: z.array(member.extend({
+  members: z.array(z.object({
+    name,
     studentId: z.string().trim().min(3, "Enter the student's ID.").max(64),
   })).min(1).max(5),
 }).refine(

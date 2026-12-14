@@ -4,12 +4,11 @@ import { getRegistrationWindow } from "@/lib/db/registration-school";
 import { saveUniversityTeam } from "@/lib/db/registration-university";
 import { isBot } from "@/lib/security/honeypot";
 import { allowAttempt } from "@/lib/security/rate-limit";
-import { readTeamFields } from "../fields";
 import {
   closedRegistration, invalidEntry, registrationAttemptLimit, slowDown, submitEntry, unavailable,
   type RegistrationFormState,
 } from "../submission";
-import { universityTeamEntry } from "./validation";
+import { readUniversityFields, universityTeamEntry } from "./validation";
 
 export async function registerUniversity(
   _state: RegistrationFormState,
@@ -24,12 +23,7 @@ export async function registerUniversity(
     return unavailable;
   }
 
-  const entry = universityTeamEntry.safeParse({
-    ...readTeamFields(form),
-    category: "university",
-    university: form.get("university"),
-    faculty: form.get("faculty"),
-  });
+  const entry = universityTeamEntry.safeParse(readUniversityFields(form));
   if (!entry.success) return invalidEntry(entry.error);
 
   return submitEntry(() => saveUniversityTeam(entry.data));
