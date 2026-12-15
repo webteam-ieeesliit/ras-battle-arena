@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import type { FormEvent, InputHTMLAttributes } from "react";
 import { Field, FormMessage, Honeypot, SubmitButton } from "@/components/ui/form";
 import { schoolFieldValidation } from "./fields";
+import LeaderEmail from "./LeaderEmail";
 import type { RegistrationFormState } from "./submission";
 
 type Category = "school" | "university";
@@ -94,7 +95,6 @@ export default function RegistrationForm({ category, action }: { category: Categ
       <fieldset disabled={pending} className="min-w-0 space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
           {field({ label: "Team name", name: "teamName", minLength: 2, maxLength: 60 })}
-          {field({ label: "Team contact email", name: "contactEmail", type: "email", maxLength: 254, autoComplete: "email" })}
           {school ? (
             <>
               {field({ label: "School name", name: "schoolName", maxLength: 120 })}
@@ -115,7 +115,7 @@ export default function RegistrationForm({ category, action }: { category: Categ
           {state.errors?.members?.map((error) => <p key={error} className="text-sm text-orange">{error}</p>)}
           {members.map((id, index) => (
             <fieldset key={id} className="min-w-0 space-y-3 rounded-lg border border-white/15 p-4">
-              <legend className="px-1 font-semibold text-off-white">Member {index + 1}</legend>
+              <legend className="px-1 font-semibold text-off-white">{index === 0 ? "Team leader" : "Member " + (index + 1)}</legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 {field({ label: "Full name", name: "memberName", maxLength: 120 }, id + "-name", memberErrorKey(id, "name"))}
                 {field(
@@ -127,7 +127,12 @@ export default function RegistrationForm({ category, action }: { category: Categ
                 )}
                 {!school && field({ label: "Student ID", name: "studentId", minLength: 3, maxLength: 64 }, id + "-id", memberErrorKey(id, "studentId"))}
               </div>
-              {members.length > 1 && (
+              {index === 0 && (
+                <LeaderEmail>
+                  {field({ label: "Team leader's email", name: "contactEmail", type: "email", maxLength: 254, autoComplete: "email" })}
+                </LeaderEmail>
+              )}
+              {index > 0 && (
                 <button
                   type="button"
                   className="min-h-11 text-sm text-light-grey underline hover:text-orange"

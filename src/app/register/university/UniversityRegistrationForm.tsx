@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormEvent, InputHTMLAttributes } from "react";
 import { Field, FormMessage, Honeypot, SubmitButton } from "@/components/ui/form";
+import LeaderEmail from "../LeaderEmail";
 import { registerUniversity } from "./actions";
 import { universityFieldValidation } from "./validation";
 
@@ -82,7 +83,6 @@ export default function UniversityRegistrationForm() {
       <fieldset disabled={pending} className="min-w-0 space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
           {renderField({ label: "Team name", name: "teamName", maxLength: 60 })}
-          {renderField({ label: "Team contact email", name: "contactEmail", type: "email", maxLength: 254, autoComplete: "email" })}
           {renderField({ label: "University", name: "university", maxLength: 120 })}
           {renderField({ label: "Faculty", name: "faculty", maxLength: 120 })}
         </div>
@@ -93,12 +93,17 @@ export default function UniversityRegistrationForm() {
           {state.errors?.members?.map((error) => <p key={error} className="text-sm text-orange">{error}</p>)}
           {members.map((id, index) => (
             <fieldset key={id} className="min-w-0 space-y-3 rounded-lg border border-white/15 p-4">
-              <legend className="px-1 font-semibold text-off-white">Member {index + 1}</legend>
+              <legend className="px-1 font-semibold text-off-white">{index === 0 ? "Team leader" : "Member " + (index + 1)}</legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 {renderField({ label: "Full name", name: "memberName", maxLength: 120 }, { id, property: "name" })}
                 {renderField({ label: "Student ID", name: "studentId", maxLength: 64 }, { id, property: "studentId" })}
               </div>
-              {members.length > 1 && (
+              {index === 0 && (
+                <LeaderEmail>
+                  {renderField({ label: "Team leader's email", name: "contactEmail", type: "email", maxLength: 254, autoComplete: "email" })}
+                </LeaderEmail>
+              )}
+              {index > 0 && (
                 <button
                   type="button"
                   className="min-h-11 text-sm text-light-grey underline hover:text-orange"

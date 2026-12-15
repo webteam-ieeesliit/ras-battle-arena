@@ -60,10 +60,12 @@ export async function saveSchoolTeam(entry: z.infer<typeof schoolEntry>): Promis
     );
     if (!team) throw new Error("REGISTRATION_CLOSED");
 
+    // Members are listed by created_at, so stepping it keeps the team leader first.
     await q(
-      `insert into team_members (team_id, full_name, age)
-       select $1, member.name, member.age
-         from jsonb_to_recordset($2::jsonb) as member(name text, age int)`,
+      `insert into team_members (team_id, full_name, age, created_at)
+       select $1, member.name, member.age, now() + member.position * interval '1 microsecond'
+         from rows from (jsonb_to_recordset($2::jsonb) as (name text, age int))
+              with ordinality as member(name, age, position)`,
       [team.id, JSON.stringify(entry.members)]
     );
     return team.id;
