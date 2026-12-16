@@ -6,7 +6,6 @@ function formWithIds(ids: string[]) {
   form.set("teamName", "Example Team");
   form.set("contactEmail", "team@example.com");
   form.set("university", "Example University");
-  form.set("faculty", "Computing");
   for (const name of ["Member One", "Member Two"]) form.append("memberName", name);
   for (const id of ids) form.append("studentId", id);
   return readUniversityFields(form);
@@ -41,7 +40,6 @@ describe("university registration form", () => {
       ...input,
       teamName: "  தமிழ்   Team 2 ",
       university: "ශ්‍රී ලංකා විශ්වවිද්‍යාලය",
-      faculty: "Computer Science 2",
       members: [
         { name: "ශ්‍රීනි පෙරේරා", studentId: "0012345" },
         { name: "க. சிவகுமார்", studentId: "2026-CS-002" },
@@ -57,7 +55,6 @@ describe("university registration form", () => {
       ...input,
       teamName: "@#$%%",
       university: "0000000000",
-      faculty: "",
       contactEmail: "2erge",
       members: [
         { name: "2erge", studentId: "@#$%%" },
@@ -72,7 +69,6 @@ describe("university registration form", () => {
     expect(messages).toEqual({
       teamName: "Include at least one letter.",
       university: "Include at least one letter.",
-      faculty: "Include at least one letter.",
       contactEmail: "Enter a valid email address.",
       "members.0.name": "Enter a name using letters only.",
       "members.0.studentId": "Enter a valid student ID with at least 3 characters.",

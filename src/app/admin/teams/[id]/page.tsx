@@ -96,6 +96,12 @@ export default async function AdminTeamDetailPage({
                   </div>
                   <div>
                     <dt className="text-xs font-semibold uppercase tracking-wider text-light-grey">
+                      Supervisor email
+                    </dt>
+                    <dd className="mt-1 break-all text-off-white">{team.supervisor_email ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-light-grey">
                       Under-18 consent
                     </dt>
                     <dd className="mt-1 text-off-white">
@@ -114,12 +120,6 @@ export default async function AdminTeamDetailPage({
                     </dt>
                     <dd className="mt-1 text-off-white">{team.university ?? "—"}</dd>
                   </div>
-                  <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wider text-light-grey">
-                      Faculty
-                    </dt>
-                    <dd className="mt-1 text-off-white">{team.faculty ?? "—"}</dd>
-                  </div>
                 </>
               )}
             </dl>
@@ -137,6 +137,12 @@ export default async function AdminTeamDetailPage({
                   <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-light-grey">
                     <tr>
                       <th className="py-2.5 pr-4">Full name</th>
+                      {team.form_type === "school" ? (
+                        <>
+                          <th className="py-2.5 pr-4">Phone</th>
+                          <th className="py-2.5 pr-4">Email</th>
+                        </>
+                      ) : null}
                       <th className="py-2.5 pr-4">Age</th>
                       {team.form_type === "university" ? (
                         <th className="py-2.5">Student ID</th>
@@ -147,6 +153,12 @@ export default async function AdminTeamDetailPage({
                     {team.members.map((member) => (
                       <tr key={member.id}>
                         <td className="py-3 pr-4 font-medium text-off-white">{member.full_name}</td>
+                        {team.form_type === "school" ? (
+                          <>
+                            <td className="py-3 pr-4 text-light-grey">{member.phone ?? "—"}</td>
+                            <td className="py-3 pr-4 break-all text-light-grey">{member.email ?? "—"}</td>
+                          </>
+                        ) : null}
                         <td className="py-3 pr-4 text-light-grey">{member.age ?? "—"}</td>
                         {team.form_type === "university" ? (
                           <td className="py-3 font-mono text-light-grey">

@@ -43,6 +43,8 @@ export type TeamCounts = {
 export type TeamMemberRow = {
   id: string;
   full_name: string;
+  phone: string | null;
+  email: string | null;
   age: number | null;
   student_id: string | null;
 };
@@ -55,10 +57,10 @@ export type TeamDetail = {
   school_name: string | null;
   supervisor_name: string | null;
   supervisor_phone: string | null;
+  supervisor_email: string | null;
   consent_confirmed: boolean | null;
   consent_confirmed_at: Date | null;
   university: string | null;
-  faculty: string | null;
   review_note: string | null;
   reviewed_by: string | null;
   reviewed_at: Date | null;
@@ -130,10 +132,10 @@ export async function getTeamDetail(teamId: string): Promise<TeamDetail | null> 
             t.school_name,
             t.supervisor_name,
             t.supervisor_phone,
+            t.supervisor_email,
             t.consent_confirmed,
             t.consent_confirmed_at,
             t.university,
-            t.faculty,
             t.review_note,
             t.reviewed_by,
             t.reviewed_at,
@@ -150,7 +152,7 @@ export async function getTeamDetail(teamId: string): Promise<TeamDetail | null> 
   if (!team) return null;
 
   const members = await query<TeamMemberRow>(
-    `select id, full_name, age, student_id
+    `select id, full_name, phone, email, age, student_id
        from team_members
       where team_id = $1
       order by created_at asc, full_name asc`,

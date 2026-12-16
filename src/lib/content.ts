@@ -87,7 +87,7 @@ export const CATEGORIES: Category[] = [
     body: "Bring your sharpest build and your sharpest strategy. The university bracket runs its own ladder to its own champion.",
     points: [
       "Open to enrolled undergraduates",
-      "University, faculty and student IDs collected at registration",
+      "University and student IDs collected at registration",
       "Valid student ID required at check-in",
       "Mini class: 1.5 kg or less",
     ],

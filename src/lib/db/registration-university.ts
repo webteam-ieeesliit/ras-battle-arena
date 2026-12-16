@@ -20,19 +20,21 @@ export async function saveUniversityTeam(entry: z.infer<typeof universityTeamEnt
     if (existing) return null;
 
     const [team] = await q<{ id: string }>(
-      `insert into teams (category_id, team_name, contact_email, university, faculty)
-       select cat.id, $1, $2, $3, $4
+      `insert into teams (category_id, team_name, contact_email, university)
+       select cat.id, $1, $2, $3
          from categories cat join competitions c on c.id = cat.competition_id
         where c.slug = 'mini-battle' and cat.slug = 'university' and cat.form_type = 'university' and cat.active
        returning id`,
-      [entry.teamName, entry.contactEmail, entry.university, entry.faculty]
+      [entry.teamName, entry.contactEmail, entry.university]
     );
     if (!team) throw new Error("REGISTRATION_CLOSED");
 
+    // Members are listed by created_at, so stepping it keeps the team leader first.
     await q(
-      `insert into team_members (team_id, full_name, student_id)
-       select $1, member.name, member."studentId"
-         from jsonb_to_recordset($2::jsonb) as member(name text, "studentId" text)`,
+      `insert into team_members (team_id, full_name, student_id, created_at)
+       select $1, member.name, member."studentId", now() + member.position * interval '1 microsecond'
+         from rows from (jsonb_to_recordset($2::jsonb) as (name text, "studentId" text))
+              with ordinality as member(name, "studentId", position)`,
       [team.id, JSON.stringify(entry.members)]
     );
     return team.id;

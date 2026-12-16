@@ -32,7 +32,6 @@ export const universityRegistration = z.object({
   category: z.literal("university"),
   members: z.array(member.omit({ age: true })).min(1, "At least one member").max(5),
   university: z.string().min(2, "University is required"),
-  faculty: z.string().min(2, "Faculty is required"),
   studentIds: z.array(z.string().min(3)).min(1, "Student IDs are required"),
 });
 
