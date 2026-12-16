@@ -25,7 +25,7 @@ export default function RegisterPage() {
 
   return (
     <main className="grid min-h-screen place-items-center px-6 py-24">
-      <div className="card-bento w-full max-w-xl p-5 text-center sm:p-10">
+      <div className="card-bento w-full max-w-2xl p-5 text-center sm:px-8 sm:py-10">
         <h1 className="font-display text-3xl uppercase text-chrome sm:text-4xl">{heading}</h1>
 
         <p className="mt-5 text-light-grey">
