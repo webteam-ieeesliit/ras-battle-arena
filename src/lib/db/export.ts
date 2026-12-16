@@ -24,10 +24,12 @@ export type ExportMemberRow = {
   school_name: string | null;
   supervisor_name: string | null;
   supervisor_phone: string | null;
+  supervisor_email: string | null;
   consent_confirmed: boolean | null;
   university: string | null;
-  faculty: string | null;
   member_name: string | null;
+  member_phone: string | null;
+  member_email: string | null;
   member_age: number | null;
   member_student_id: string | null;
   review_note: string | null;
@@ -81,10 +83,12 @@ export async function getExportMemberRows(filter: {
             t.school_name,
             t.supervisor_name,
             t.supervisor_phone,
+            t.supervisor_email,
             t.consent_confirmed,
             t.university,
-            t.faculty,
             tm.full_name as member_name,
+            tm.phone as member_phone,
+            tm.email as member_email,
             tm.age as member_age,
             tm.student_id as member_student_id,
             t.review_note,

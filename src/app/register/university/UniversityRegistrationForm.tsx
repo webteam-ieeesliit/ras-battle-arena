@@ -84,7 +84,6 @@ export default function UniversityRegistrationForm() {
         <div className="grid gap-4 sm:grid-cols-2">
           {renderField({ label: "Team name", name: "teamName", maxLength: 60 })}
           {renderField({ label: "University", name: "university", maxLength: 120 })}
-          {renderField({ label: "Faculty", name: "faculty", maxLength: 120 })}
         </div>
 
         <section aria-labelledby="team-members" className="space-y-4">

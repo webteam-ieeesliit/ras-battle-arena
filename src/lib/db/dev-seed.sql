@@ -26,10 +26,10 @@ select c.id, v.name, 'school@example.com', v.status::team_status,
                      ('New Sparks','pending')) as v(name, status)
  where c.slug = 'school';
 
-insert into teams (category_id, team_name, contact_email, status, reviewed_at, university, faculty)
+insert into teams (category_id, team_name, contact_email, status, reviewed_at, university)
 select c.id, v.name, 'uni@example.com', v.status::team_status,
        case when v.status = 'pending' then null else now() end,
-       'Example University', 'Computing'
+       'Example University'
   from categories c
   cross join (values ('Circuit Breakers','approved'), ('Gear Shift','approved'),
                      ('Late Entry','pending')) as v(name, status)

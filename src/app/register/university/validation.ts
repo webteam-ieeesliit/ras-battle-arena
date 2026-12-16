@@ -11,7 +11,6 @@ export const universityFieldValidation = {
   teamName,
   contactEmail,
   university: institutionName,
-  faculty: institutionName,
   memberName,
   studentId: z.string({ error: studentIdMessage }).trim()
     .min(3, studentIdMessage)
@@ -23,7 +22,6 @@ export const universityTeamEntry = universityRegistration.omit({ studentIds: tru
   teamName: universityFieldValidation.teamName,
   contactEmail: universityFieldValidation.contactEmail,
   university: universityFieldValidation.university,
-  faculty: universityFieldValidation.faculty,
   members: z.array(z.object({
     name: universityFieldValidation.memberName,
     studentId: universityFieldValidation.studentId,
@@ -50,7 +48,6 @@ export function readUniversityFields(form: FormData) {
     teamName: form.get("teamName"),
     contactEmail: form.get("contactEmail"),
     university: form.get("university"),
-    faculty: form.get("faculty"),
     members: form.getAll("memberName").slice(0, 6).map((name, index) => ({
       name,
       studentId: ids[index],

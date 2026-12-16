@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default function SchoolRegistrationPage() {
   return (
     <CategoryRegistration category="school">
-      <RegistrationForm category="school" action={registerSchool} />
+      <RegistrationForm action={registerSchool} />
     </CategoryRegistration>
   );
 }

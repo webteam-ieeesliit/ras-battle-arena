@@ -8,7 +8,6 @@ import { schoolFieldValidation } from "./fields";
 import LeaderEmail from "./LeaderEmail";
 import type { RegistrationFormState } from "./submission";
 
-type Category = "school" | "university";
 type Action = (state: RegistrationFormState, form: FormData) => Promise<RegistrationFormState>;
 type Input = InputHTMLAttributes<HTMLInputElement> & { label: string; name: string };
 
@@ -16,7 +15,7 @@ function isSchoolField(name: string): name is keyof typeof schoolFieldValidation
   return Object.hasOwn(schoolFieldValidation, name);
 }
 
-export default function RegistrationForm({ category, action }: { category: Category; action: Action }) {
+export default function RegistrationForm({ action }: { action: Action }) {
   const [state, submit, pending] = useActionState(action, {});
   const [values, setValues] = useState<Record<string, string>>({});
   const [blurErrors, setBlurErrors] = useState<Record<string, string | null>>({});
@@ -26,7 +25,6 @@ export default function RegistrationForm({ category, action }: { category: Categ
   const receipt = useRef<HTMLHeadingElement>(null);
   const submittedValues = useRef<Record<string, string>>({});
   const submittedMembers = useRef<number[]>([]);
-  const school = category === "school";
 
   useEffect(() => {
     if (state.ok || state.closed) receipt.current?.focus();
@@ -66,7 +64,7 @@ export default function RegistrationForm({ category, action }: { category: Categ
           }}
           onBlur={(event) => {
             const { name } = input;
-            if (!school || !isSchoolField(name)) return;
+            if (!isSchoolField(name)) return;
             const result = schoolFieldValidation[name].safeParse(event.currentTarget.value);
             const message = result.success ? serverError ?? null : result.error.issues[0].message;
             setBlurErrors((current) => ({ ...current, [key]: message }));
@@ -89,50 +87,70 @@ export default function RegistrationForm({ category, action }: { category: Categ
     );
   }
 
+  // The first member is the team leader; the rest are added below.
+  const [leader, ...others] = members;
+
+  function memberFields(id: number, index: number) {
+    const phone = { label: "Phone number", name: "memberPhone", type: "tel", minLength: 7, maxLength: 25, autoComplete: index === 0 ? "tel" : "off" };
+    const age = { label: "Age", name: "memberAge", type: "text", inputMode: "numeric" } as const;
+    return {
+      name: field({ label: "Full name", name: "memberName", maxLength: 120 }, id + "-name", memberErrorKey(id, "name")),
+      phone: field(phone, id + "-phone", memberErrorKey(id, "phone")),
+      email: field(
+        { label: index === 0 ? "Team leader's email" : "Email", name: "memberEmail", type: "email", maxLength: 254, autoComplete: index === 0 ? "email" : "off" },
+        id + "-email",
+        memberErrorKey(id, "email")
+      ),
+      age: field(age, id + "-age", memberErrorKey(id, "age")),
+    };
+  }
+
+  const leaderFields = memberFields(leader, 0);
+
   return (
-    <form action={submit} onSubmit={handleSubmit} noValidate={school} className="card-bento max-w-2xl p-5 sm:p-8">
+    <form action={submit} onSubmit={handleSubmit} noValidate className="card-bento max-w-2xl p-5 sm:p-8">
       <Honeypot />
       <fieldset disabled={pending} className="min-w-0 space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {field({ label: "Team name", name: "teamName", minLength: 2, maxLength: 60 })}
-          {school ? (
-            <>
-              {field({ label: "School name", name: "schoolName", maxLength: 120 })}
-              {field({ label: "Teacher or guardian name", name: "supervisorName", maxLength: 120 })}
-              {field({ label: "Teacher or guardian phone", name: "supervisorPhone", type: "tel", minLength: 7, maxLength: 25 })}
-            </>
-          ) : (
-            <>
-              {field({ label: "University", name: "university", maxLength: 120 })}
-              {field({ label: "Faculty", name: "faculty", maxLength: 120 })}
-            </>
-          )}
-        </div>
+        <fieldset className="min-w-0 space-y-3 rounded-lg border border-white/15 p-4">
+          <legend className="px-1 font-semibold text-off-white">Team leader</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {leaderFields.name}
+            {field({ label: "School", name: "schoolName", maxLength: 120 })}
+            {leaderFields.phone}
+            {leaderFields.age}
+          </div>
+          <LeaderEmail>{leaderFields.email}</LeaderEmail>
+        </fieldset>
+
+        <fieldset className="min-w-0 space-y-3 rounded-lg border border-white/15 p-4">
+          <legend className="px-1 font-semibold text-off-white">Teacher in charge / Guardian</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {field({ label: "Full name", name: "supervisorName", maxLength: 120 })}
+            {field({ label: "Phone number", name: "supervisorPhone", type: "tel", minLength: 7, maxLength: 25 })}
+            {field({ label: "Email", name: "supervisorEmail", type: "email", maxLength: 254 })}
+          </div>
+        </fieldset>
+
+        {field({ label: "Team name", name: "teamName", minLength: 2, maxLength: 60 })}
 
         <section aria-labelledby="team-members" className="space-y-4">
           <h2 id="team-members" className="font-display text-lg text-off-white">Team members</h2>
-          <p className="text-sm text-light-grey">Add 1–5 members.{school ? " School members must be aged 13–19." : ""}</p>
+          <p className="text-sm text-light-grey">
+            Add up to 4 more members besides the team leader. All members must be aged 13–19.
+          </p>
           {state.errors?.members?.map((error) => <p key={error} className="text-sm text-orange">{error}</p>)}
-          {members.map((id, index) => (
-            <fieldset key={id} className="min-w-0 space-y-3 rounded-lg border border-white/15 p-4">
-              <legend className="px-1 font-semibold text-off-white">{index === 0 ? "Team leader" : "Member " + (index + 1)}</legend>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {field({ label: "Full name", name: "memberName", maxLength: 120 }, id + "-name", memberErrorKey(id, "name"))}
-                {field(
-                  school
-                    ? { label: "Age", name: "memberAge", type: "text", inputMode: "numeric" }
-                    : { label: "Age", name: "memberAge", type: "number", min: 10, max: 80 },
-                  id + "-age",
-                  memberErrorKey(id, "age")
-                )}
-                {!school && field({ label: "Student ID", name: "studentId", minLength: 3, maxLength: 64 }, id + "-id", memberErrorKey(id, "studentId"))}
-              </div>
-              {index === 0 && (
-                <LeaderEmail>
-                  {field({ label: "Team leader's email", name: "contactEmail", type: "email", maxLength: 254, autoComplete: "email" })}
-                </LeaderEmail>
-              )}
-              {index > 0 && (
+          {others.map((id, position) => {
+            const index = position + 1;
+            const fields = memberFields(id, index);
+            return (
+              <fieldset key={id} className="min-w-0 space-y-3 rounded-lg border border-white/15 p-4">
+                <legend className="px-1 font-semibold text-off-white">{"Member " + (index + 1)}</legend>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {fields.name}
+                  {fields.phone}
+                  {fields.email}
+                  {fields.age}
+                </div>
                 <button
                   type="button"
                   className="min-h-11 text-sm text-light-grey underline hover:text-orange"
@@ -141,9 +159,9 @@ export default function RegistrationForm({ category, action }: { category: Categ
                 >
                   Remove member
                 </button>
-              )}
-            </fieldset>
-          ))}
+              </fieldset>
+            );
+          })}
           <button
             type="button"
             className="min-h-11 text-sm font-semibold text-amber underline disabled:opacity-50"
@@ -157,25 +175,23 @@ export default function RegistrationForm({ category, action }: { category: Categ
           </button>
         </section>
 
-        {school && (
-          <div className="space-y-2">
-            <label className="flex items-start gap-3 py-2 text-sm text-light-grey">
-              <input
-                type="checkbox"
-                className="mt-0.5 h-4 w-4 accent-orange"
-                name="consentConfirmed"
-                checked={consent}
-                onChange={(event) => setConsent(event.target.checked)}
-                aria-invalid={Boolean(state.errors?.consentConfirmed) || undefined}
-                aria-describedby={state.errors?.consentConfirmed ? "registration-consent-error" : undefined}
-              />
-              I confirm that a teacher or guardian has given consent for each member under 18.
-            </label>
-            {state.errors?.consentConfirmed && (
-              <p id="registration-consent-error" className="text-sm text-orange">{state.errors.consentConfirmed[0]}</p>
-            )}
-          </div>
-        )}
+        <div className="space-y-2">
+          <label className="flex items-start gap-3 py-2 text-sm text-light-grey">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 accent-orange"
+              name="consentConfirmed"
+              checked={consent}
+              onChange={(event) => setConsent(event.target.checked)}
+              aria-invalid={Boolean(state.errors?.consentConfirmed) || undefined}
+              aria-describedby={state.errors?.consentConfirmed ? "registration-consent-error" : undefined}
+            />
+            I confirm that a teacher or guardian has given consent for each member under 18.
+          </label>
+          {state.errors?.consentConfirmed && (
+            <p id="registration-consent-error" className="text-sm text-orange">{state.errors.consentConfirmed[0]}</p>
+          )}
+        </div>
 
         <FormMessage state={state} />
         <SubmitButton>Submit registration</SubmitButton>

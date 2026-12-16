@@ -1,11 +1,5 @@
 import { z } from "zod";
-import { schoolRegistration, universityRegistration } from "../../lib/validation/registration";
-
-const baseFields = {
-  teamName: z.string().trim().min(2, "Enter at least 2 characters.").max(60),
-  contactEmail: z.string().trim().max(254).email("Enter a valid email address."),
-};
-const name = z.string().trim().min(2, "Enter at least 2 characters.").max(120);
+import { schoolRegistration } from "../../lib/validation/registration";
 
 const nameMessage = "Enter a name using letters only.";
 const letterMessage = "Include at least one letter.";
@@ -29,6 +23,13 @@ function organizationName(max: number) {
     .max(max, "Use " + max + " characters or fewer.");
 }
 
+const phoneField = z.string({ error: phoneMessage }).trim().max(25, phoneMessage)
+  .refine((phone) => {
+    const digits = phone.replace(/\D/g, "");
+    return phoneCharacters.test(phone) && digits.length >= 7 && /[1-9]/.test(digits);
+  }, phoneMessage);
+const emailField = z.string({ error: emailMessage }).trim().max(254, emailMessage).email(emailMessage);
+
 export const schoolFieldValidation = {
   teamName: z.string({ error: letterMessage })
     .transform((value) => value.trim().replace(/\s+/g, " "))
@@ -36,12 +37,11 @@ export const schoolFieldValidation = {
   schoolName: z.string({ error: letterMessage }).trim().pipe(organizationName(120)),
   supervisorName: personName,
   memberName: personName,
-  supervisorPhone: z.string({ error: phoneMessage }).trim().max(25, phoneMessage)
-    .refine((phone) => {
-      const digits = phone.replace(/\D/g, "");
-      return phoneCharacters.test(phone) && digits.length >= 7 && /[1-9]/.test(digits);
-    }, phoneMessage),
-  contactEmail: z.string({ error: emailMessage }).trim().max(254, emailMessage).email(emailMessage),
+  supervisorPhone: phoneField,
+  supervisorEmail: emailField,
+  contactEmail: emailField,
+  memberPhone: phoneField,
+  memberEmail: emailField,
   memberAge: z.preprocess(
     (value) => typeof value === "string" && /^[0-9]+$/.test(value.trim()) ? Number(value) : value,
     z.number({ error: ageMessage }).int(ageMessage).min(13, ageMessage).max(19, ageMessage)
@@ -54,8 +54,11 @@ export const schoolEntry = schoolRegistration.extend({
   schoolName: schoolFieldValidation.schoolName,
   supervisorName: schoolFieldValidation.supervisorName,
   supervisorPhone: schoolFieldValidation.supervisorPhone,
+  supervisorEmail: schoolFieldValidation.supervisorEmail,
   members: z.array(z.object({
     name: schoolFieldValidation.memberName,
+    phone: schoolFieldValidation.memberPhone,
+    email: schoolFieldValidation.memberEmail,
     age: schoolFieldValidation.memberAge,
   })).min(1, "Add at least one team member.").max(5, "Add no more than five team members."),
 }).refine(
@@ -63,29 +66,22 @@ export const schoolEntry = schoolRegistration.extend({
   { path: ["consentConfirmed"], message: "Confirm teacher or guardian consent for members under 18." }
 );
 
-export const universityEntry = universityRegistration.omit({ studentIds: true }).extend({
-  ...baseFields,
-  university: name,
-  faculty: name,
-  members: z.array(z.object({
-    name,
-    studentId: z.string().trim().min(3, "Enter the student's ID.").max(64),
-  })).min(1).max(5),
-}).refine(
-  (entry) => new Set(entry.members.map((person) => person.studentId.toLowerCase())).size === entry.members.length,
-  { path: ["members"], message: "Enter a different student ID for each member." }
-);
-
+/**
+ * The team leader is the first member, and the leader's email is the address the
+ * confirmation and status emails go to.
+ */
 export function readTeamFields(form: FormData) {
   const ages = form.getAll("memberAge");
-  const ids = form.getAll("studentId");
+  const phones = form.getAll("memberPhone");
+  const emails = form.getAll("memberEmail");
   return {
     teamName: form.get("teamName"),
-    contactEmail: form.get("contactEmail"),
+    contactEmail: emails[0],
     members: form.getAll("memberName").slice(0, 6).map((memberName, index) => ({
       name: memberName,
+      phone: phones[index],
+      email: emails[index],
       age: ages[index],
-      studentId: ids[index],
     })),
   };
 }

@@ -20,12 +20,12 @@ export async function saveUniversityTeam(entry: z.infer<typeof universityTeamEnt
     if (existing) return null;
 
     const [team] = await q<{ id: string }>(
-      `insert into teams (category_id, team_name, contact_email, university, faculty)
-       select cat.id, $1, $2, $3, $4
+      `insert into teams (category_id, team_name, contact_email, university)
+       select cat.id, $1, $2, $3
          from categories cat join competitions c on c.id = cat.competition_id
         where c.slug = 'mini-battle' and cat.slug = 'university' and cat.form_type = 'university' and cat.active
        returning id`,
-      [entry.teamName, entry.contactEmail, entry.university, entry.faculty]
+      [entry.teamName, entry.contactEmail, entry.university]
     );
     if (!team) throw new Error("REGISTRATION_CLOSED");
 
