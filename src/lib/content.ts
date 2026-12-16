@@ -59,6 +59,40 @@ export const TIMELINE: Milestone[] = [
   },
 ];
 
+export type RegistrationStep = {
+  step: number;
+  title: string;
+  body: string;
+};
+
+/**
+ * Shown on /register before a team picks its category (BA-17, FR-2, FR-5).
+ * TODO: add the exact registration fee amount and payment/bank wording to step 3
+ * once confirmed by the finance team. Do not invent numbers.
+ */
+export const REGISTRATION_STEPS: RegistrationStep[] = [
+  {
+    step: 1,
+    title: "Check eligibility",
+    body: "Review the School and University category requirements below to make sure your team and robot qualify.",
+  },
+  {
+    step: 2,
+    title: "Fill in the form",
+    body: "Choose your category and complete the registration form with your team details, members, and required contacts.",
+  },
+  {
+    step: 3,
+    title: "Make the payment",
+    body: "Complete the registration payment and upload the payment slip with your registration form. Fee amount and bank details will be confirmed by the finance team.",
+  },
+  {
+    step: 4,
+    title: "Get the approval email",
+    body: "Once organizers review your entry and payment slip, you will receive an approval email confirming your registration.",
+  },
+];
+
 export type Category = {
   id: "school" | "university";
   label: string;
@@ -250,7 +284,7 @@ export const HERO = {
     "A robotics combat event series by",
     "IEEE RAS Student Branch Chapter of SLIIT.",
   ],
-  primaryCta: { label: "Register for Mini Battle", href: "#register" },
+  primaryCta: { label: "Register for Mini Battle", href: "/register" },
   secondaryCta: { label: "Explore Competitions", href: "#categories" },
   /**
    * The robot fight, played frame by frame on a canvas as the visitor
