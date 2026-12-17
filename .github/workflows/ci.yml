@@ -34,6 +34,19 @@ jobs:
       - name: Build
         run: npm run build
 
+  # Fails the pull request if a key, token or password is found anywhere in the history.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Scan for secrets
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.3 \
+            git /repo --config /repo/.gitleaks.toml --redact --verbose
+
   # Required check: every SQL file still builds a database from nothing.
   database:
     runs-on: ubuntu-latest
@@ -67,7 +80,7 @@ jobs:
   # live in the "production" environment, which only main may use, so a workflow
   # added on another branch cannot read them.
   deploy:
-    needs: [verify, database]
+    needs: [verify, database, secrets]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production

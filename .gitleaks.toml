@@ -1,0 +1,13 @@
+# Secret scanning rules (run by the "secrets" job in CI, and by hand with Docker). Starts from gitleaks'
+# built-in rules; only the entries below are allowed.
+title = "Battle Arena secret scan"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Throwaway values that are not secrets"
+regexes = [
+  # The documented local Docker database, reachable only from the developer's own machine.
+  '''postgres://battle:battle@(127\.0\.0\.1|localhost)''',
+]

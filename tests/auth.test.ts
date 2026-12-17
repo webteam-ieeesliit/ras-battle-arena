@@ -1,10 +1,13 @@
+import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "../src/lib/auth/password.mjs";
 import { createToken, readToken, SESSION_HOURS } from "../src/lib/auth/token";
 
+// Made fresh on every run, so no secret-looking value is ever written in the repo.
+const SECRET = randomBytes(32).toString("hex");
 const previous = process.env.ADMIN_SESSION_SECRET;
 beforeAll(() => {
-  process.env.ADMIN_SESSION_SECRET = "test-secret-that-is-long-enough-to-be-accepted";
+  process.env.ADMIN_SESSION_SECRET = SECRET;
 });
 afterAll(() => {
   process.env.ADMIN_SESSION_SECRET = previous;
@@ -39,6 +42,6 @@ describe("session tokens", () => {
     process.env.ADMIN_SESSION_SECRET = "short";
     expect(readToken(token)).toBeNull();
     expect(() => createToken("a@b.lk")).toThrow();
-    process.env.ADMIN_SESSION_SECRET = "test-secret-that-is-long-enough-to-be-accepted";
+    process.env.ADMIN_SESSION_SECRET = SECRET;
   });
 });

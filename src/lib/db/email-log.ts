@@ -59,6 +59,14 @@ export async function markFailed(id: string, reason: string): Promise<void> {
   ]);
 }
 
+/** Emails recorded as sent during the last hour (for the hourly sending cap). */
+export async function countSentLastHour(): Promise<number> {
+  const [row] = await query<{ total: string }>(
+    "select count(*) as total from email_log where status = 'sent' and sent_at > now() - interval '1 hour'"
+  );
+  return Number(row?.total ?? 0);
+}
+
 export type EmailLogRow = {
   id: string;
   team_name: string;
