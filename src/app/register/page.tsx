@@ -92,6 +92,18 @@ export default function RegisterPage() {
                   {item.title}
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-light-grey">{item.body}</p>
+                {item.details && (
+                  <dl className="mt-4 grid gap-x-6 gap-y-3 rounded-lg border border-white/10 bg-white/5 p-4 text-sm sm:grid-cols-2">
+                    {item.details.map((row) => (
+                      <div key={row.label}>
+                        <dt className="text-xs font-semibold uppercase tracking-wider text-light-grey">
+                          {row.label}
+                        </dt>
+                        <dd className="mt-0.5 break-words font-semibold text-off-white">{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </div>
             </li>
           ))}
