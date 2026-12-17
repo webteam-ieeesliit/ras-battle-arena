@@ -4,6 +4,8 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormEvent, InputHTMLAttributes } from "react";
 import { Field, FormMessage, Honeypot, SubmitButton } from "@/components/ui/form";
+import { PAYMENT_ACCOUNT, UNIVERSITY_REGISTRATION_FEE } from "@/lib/content";
+import { MAX_SLIP_BYTES, SLIP_MESSAGES, SLIP_TYPES } from "@/lib/validation/payment-slip-rules";
 import LeaderEmail from "../LeaderEmail";
 import { registerUniversity } from "./actions";
 import { universityFieldValidation } from "./validation";
@@ -18,7 +20,23 @@ export default function UniversityRegistrationForm() {
   const [members, setMembers] = useState([0]);
   const nextMember = useRef(1);
   const receipt = useRef<HTMLHeadingElement>(null);
-  const submitted = useRef({ values, members });
+  const submitted = useRef({ values, members, slipName: "" });
+  const [slip, setSlip] = useState<{ name: string; preview: string } | null>(null);
+  const [slipError, setSlipError] = useState<string | null>(null);
+
+  // Release the preview picture when it is replaced or the form goes away.
+  useEffect(() => () => { if (slip) URL.revokeObjectURL(slip.preview); }, [slip]);
+
+  function chooseSlip(file: File | undefined) {
+    setSlip(null);
+    if (!file) return setSlipError(null);
+    // The server checks again; this only saves a wasted upload.
+    if (!(SLIP_TYPES as readonly string[]).includes(file.type)) return setSlipError(SLIP_MESSAGES.wrongType);
+    if (file.size > MAX_SLIP_BYTES) return setSlipError(SLIP_MESSAGES.tooLarge);
+    if (file.size === 0) return setSlipError(SLIP_MESSAGES.empty);
+    setSlipError(null);
+    setSlip({ name: file.name, preview: URL.createObjectURL(file) });
+  }
 
   useEffect(() => {
     if (state.ok || state.closed) receipt.current?.focus();
@@ -27,7 +45,7 @@ export default function UniversityRegistrationForm() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    submitted.current = { values, members };
+    submitted.current = { values, members, slipName: slip?.name ?? "" };
     setBlurErrors({});
     startTransition(() => submit(data));
   }
@@ -125,6 +143,57 @@ export default function UniversityRegistrationForm() {
           >
             Add member
           </button>
+        </section>
+
+        <section aria-labelledby="payment" className="space-y-4 rounded-lg border border-white/15 p-4">
+          <h2 id="payment" className="font-display text-lg text-off-white">Payment</h2>
+          <p className="text-sm text-light-grey">
+            University teams pay a registration fee of <strong className="text-off-white">{UNIVERSITY_REGISTRATION_FEE}</strong>.
+            Pay into the account below, then upload a photo of the payment slip.
+          </p>
+          <dl className="grid gap-x-6 gap-y-3 rounded-lg border border-white/10 bg-white/5 p-4 text-sm sm:grid-cols-2">
+            {[
+              ["Bank", PAYMENT_ACCOUNT.bank],
+              ["Branch", PAYMENT_ACCOUNT.branch],
+              ["Account name", PAYMENT_ACCOUNT.accountName],
+              ["Account number", PAYMENT_ACCOUNT.accountNumber],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-light-grey">{label}</dt>
+                <dd className="mt-0.5 break-words font-semibold text-off-white">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div>
+            <label htmlFor="payment-slip" className="mb-1.5 block text-sm font-semibold text-off-white">
+              Payment slip photo
+            </label>
+            <input
+              id="payment-slip"
+              name="paymentSlip"
+              type="file"
+              required
+              accept={SLIP_TYPES.join(",")}
+              onChange={(event) => chooseSlip(event.currentTarget.files?.[0])}
+              aria-invalid={Boolean(slipError || (slip?.name === submitted.current.slipName && state.errors?.paymentSlip)) || undefined}
+              aria-describedby="payment-slip-help payment-slip-error"
+              className="block w-full min-h-11 text-sm text-light-grey file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-white/10 file:px-4 file:font-semibold file:text-off-white hover:file:bg-white/20"
+            />
+            <p id="payment-slip-help" className="mt-1.5 text-xs text-light-grey">
+              JPEG, PNG or WebP, up to 4 MB. Make sure the amount, date and account are readable.
+            </p>
+            {(slipError || (slip && slip.name === submitted.current.slipName && state.errors?.paymentSlip)) && (
+              <p id="payment-slip-error" className="mt-1 text-sm text-orange">
+                {slipError ?? state.errors?.paymentSlip?.[0]}
+              </p>
+            )}
+            {slip && (
+              // A local preview (blob:) of the chosen file; the image optimiser cannot handle it.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={slip.preview} alt={"Preview of " + slip.name} className="mt-3 max-h-56 rounded-lg border border-white/15 object-contain" />
+            )}
+          </div>
         </section>
 
         <FormMessage state={state} />
