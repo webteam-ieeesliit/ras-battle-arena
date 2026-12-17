@@ -197,7 +197,7 @@ export default function Nav() {
           </nav>
 
           <div className="nav-actions">
-            <a href="#register" className="nav-cta btn-blade btn-blade--ember">
+            <a href="/register" className="nav-cta btn-blade btn-blade--ember">
               Register Team
               <ArrowIcon />
             </a>
@@ -245,7 +245,7 @@ export default function Nav() {
             ))}
           </ul>
           <a
-            href="#register"
+            href="/register"
             onClick={closeForLink}
             style={{ ['--i' as string]: NAV_LINKS.length }}
             className="nav-sheet__cta btn-blade btn-blade--solid"

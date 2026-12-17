@@ -46,7 +46,7 @@ export default function CountdownBand() {
         </dl>
 
         <div className="cd-reveal sec-actions sec-actions--center mt-10">
-          <a href="#register" className="btn-blade btn-blade--solid">
+          <a href="/register" className="btn-blade btn-blade--solid">
             Register Your Team
             <ArrowIcon />
           </a>
