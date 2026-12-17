@@ -301,3 +301,26 @@ export const HERO = {
     impactFrame: 32,
   },
 } as const;
+
+export type TeamLead = {
+  name: string;
+  role: "Lead" | "Co-Lead";
+  team: string;
+  photo: string;
+};
+
+export const TEAM_LEADS: readonly TeamLead[] = [
+  { name: "Nafees Nafar", role: "Lead", team: "Finance", photo: "/assets/teams/nafees-nafar.webp" },
+  { name: "Dumindu Kariyawasam", role: "Co-Lead", team: "Finance", photo: "/assets/teams/dumindu-kariyawasam.webp" },
+  { name: "Pabasara Kavishan", role: "Co-Lead", team: "Finance", photo: "/assets/teams/pabasara-kavishan.webp" },
+  { name: "Neluki Saseka", role: "Lead", team: "Secretary", photo: "/assets/teams/neluki-saseka.webp" },
+  { name: "Akasha Withanage", role: "Co-Lead", team: "Secretary", photo: "/assets/teams/akasha-withanage.webp" },
+  { name: "Lasindu Mihisara", role: "Lead", team: "Program and Event Handling", photo: "/assets/teams/lasindu-mihisara.webp" },
+  { name: "Thisasni Iddamalgoda", role: "Co-Lead", team: "Program and Event Handling", photo: "/assets/teams/thisasni-iddamalgoda.webp" },
+  { name: "Kaveesha Anujith", role: "Lead", team: "Logistics", photo: "/assets/teams/kaveesha-anujith.webp" },
+  { name: "Thimira Perera", role: "Co-Lead", team: "Logistics", photo: "/assets/teams/thimira-perera.webp" },
+  { name: "A. Sharvessh Alakaraj", role: "Lead", team: "Publicity", photo: "/assets/teams/sharvessh-alakaraj.webp" },
+  { name: "Jesuyaan Sivarasa", role: "Co-Lead", team: "Publicity", photo: "/assets/teams/jesuyaan-sivarasa.webp" },
+  { name: "Ashan Induranga", role: "Lead", team: "Design", photo: "/assets/teams/ashan-induranga.webp" },
+  { name: "Sahan Nethumina", role: "Co-Lead", team: "Design", photo: "/assets/teams/sahan-nethumina.webp" },
+];
