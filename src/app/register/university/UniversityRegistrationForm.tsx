@@ -27,13 +27,34 @@ export default function UniversityRegistrationForm() {
   const nextMember = useRef(1);
   const receipt = useRef<HTMLHeadingElement>(null);
   const submitted = useRef({ values, members, slipName: "" });
-  const [slip, setSlip] = useState<{ name: string; preview: string } | null>(null);
+  const [slip, setSlip] = useState<{ name: string; file: File } | null>(null);
   const [slipError, setSlipError] = useState<string | null>(null);
   const [slipBusy, setSlipBusy] = useState(false);
   const slipTurn = useRef(0);
+  const previewCanvas = useRef<HTMLCanvasElement>(null);
 
-  // Release the preview picture when it is replaced or the form goes away.
-  useEffect(() => () => { if (slip) URL.revokeObjectURL(slip.preview); }, [slip]);
+  // The preview is painted onto a canvas, not shown through a URL, so no address
+  // made from the chosen file ever reaches the page's markup.
+  useEffect(() => {
+    const canvas = previewCanvas.current;
+    if (!slip || !canvas || typeof createImageBitmap !== "function") return;
+    let cancelled = false;
+    createImageBitmap(slip.file, { imageOrientation: "from-image" })
+      .then((bitmap) => {
+        const context = canvas.getContext("2d");
+        if (!cancelled && context) {
+          const scale = Math.min(1, 224 / bitmap.height, 448 / bitmap.width);
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        }
+        bitmap.close();
+      })
+      .catch(() => {}); // no preview is fine; the server still checks the file
+    return () => {
+      cancelled = true;
+    };
+  }, [slip]);
 
   async function chooseSlip(input: HTMLInputElement) {
     const picked = input.files?.[0];
@@ -58,7 +79,7 @@ export default function UniversityRegistrationForm() {
       files.items.add(file);
       input.files = files.files; // the form now sends the smaller picture
     }
-    setSlip({ name: file.name, preview: URL.createObjectURL(file) });
+    setSlip({ name: file.name, file });
   }
 
   useEffect(() => {
@@ -205,7 +226,7 @@ export default function UniversityRegistrationForm() {
               className="block w-full min-h-11 text-sm text-light-grey file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-white/10 file:px-4 file:font-semibold file:text-off-white hover:file:bg-white/20"
             />
             <p id="payment-slip-help" className="mt-1.5 text-xs text-light-grey">
-              JPEG, PNG or WebP. Large photos are made smaller automatically. Make sure the amount, date and
+              JPEG, PNG or WebP (Max size 4MB). Make sure the amount, date and
               account are readable.
             </p>
             {slipBusy && (
@@ -219,9 +240,12 @@ export default function UniversityRegistrationForm() {
               </p>
             )}
             {slip && (
-              // A local preview (blob:) of the chosen file; the image optimiser cannot handle it.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={slip.preview} alt={"Preview of " + slip.name} className="mt-3 max-h-56 rounded-lg border border-white/15 object-contain" />
+              <canvas
+                ref={previewCanvas}
+                role="img"
+                aria-label="Preview of the chosen payment slip"
+                className="mt-3 max-h-56 max-w-full rounded-lg border border-white/15"
+              />
             )}
           </div>
         </section>
