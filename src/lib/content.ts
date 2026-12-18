@@ -10,12 +10,12 @@ export const EVENT = {
   organiser: "IEEE RAS Student Branch Chapter of SLIIT",
   pitch:
     "The premier robot-combat arena. School and University teams go circle to circle in Battle Arena's first Mini Battle — a sumo duel fought inside a ring where only one bot drives out.",
-  /** Registration opens — 17 Dec 2026, 06:00 Asia/Colombo (UTC+05:30). Drives the countdown. */
-  registrationOpensISO: "2026-12-17T06:00:00+05:30",
+  /** Registration opens — 18 Dec 2026, 06:00 Asia/Colombo (UTC+05:30). Drives the countdown. */
+  registrationOpensISO: "2026-12-19T06:00:00+05:30",
   /** Mini Battle kick-off — 8 Feb 2027, 00:00 Asia/Colombo (UTC+05:30). */
   miniBattleISO: "2027-02-08T00:00:00+05:30",
   venue: "SLIIT New Building, 14th Floor",
-  registrationWindow: "17 Dec 2026 – 31 Jan 2027",
+  registrationWindow: "19 Dec 2026 – 31 Jan 2027",
   emails: ["ieeerasbattlearenafinance@gmail.com", "ieeerassliit@gmail.com"],
 } as const;
 
@@ -34,7 +34,7 @@ export type Milestone = {
 
 export const TIMELINE: Milestone[] = [
   {
-    date: "17 Dec 2026",
+    date: "19 Dec 2026",
     title: "Registration Open",
     body: "Lock in your team for the School or University category. Places are limited.",
     status: "next",
