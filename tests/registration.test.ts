@@ -50,9 +50,9 @@ describe("registration validation", () => {
     expect(registrationSchema.safeParse({ ...entry, studentIds: [] }).success).toBe(false);
   });
 
-  it("is open only from 6:00 am on 17 Dec 2026 to 31 Jan 2027", () => {
-    expect(registrationIsOpen(new Date("2026-12-17T05:59:00+05:30"))).toBe(false);
-    expect(registrationIsOpen(new Date("2026-12-17T06:00:00+05:30"))).toBe(true);
+  it("is open only from 6:00 am on 19 Dec 2026 to 31 Jan 2027", () => {
+    expect(registrationIsOpen(new Date("2026-12-19T05:59:00+05:30"))).toBe(false);
+    expect(registrationIsOpen(new Date("2026-12-19T06:00:00+05:30"))).toBe(true);
     expect(registrationIsOpen(new Date("2027-01-10T10:00:00+05:30"))).toBe(true);
     expect(registrationIsOpen(new Date("2027-01-31T20:00:00+05:30"))).toBe(true);
     expect(registrationIsOpen(new Date("2027-02-01T10:00:00+05:30"))).toBe(false);

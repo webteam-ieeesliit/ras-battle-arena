@@ -10,12 +10,12 @@ export const EVENT = {
   organiser: "IEEE RAS Student Branch Chapter of SLIIT",
   pitch:
     "The premier robot-combat arena. School and University teams go circle to circle in Battle Arena's first Mini Battle — a sumo duel fought inside a ring where only one bot drives out.",
-  /** Registration opens — 17 Dec 2026, 06:00 Asia/Colombo (UTC+05:30). Drives the countdown. */
-  registrationOpensISO: "2026-12-17T06:00:00+05:30",
+  /** Registration opens — 18 Dec 2026, 06:00 Asia/Colombo (UTC+05:30). Drives the countdown. */
+  registrationOpensISO: "2026-12-19T06:00:00+05:30",
   /** Mini Battle kick-off — 8 Feb 2027, 00:00 Asia/Colombo (UTC+05:30). */
   miniBattleISO: "2027-02-08T00:00:00+05:30",
   venue: "SLIIT New Building, 14th Floor",
-  registrationWindow: "17 Dec 2026 – 31 Jan 2027",
+  registrationWindow: "19 Dec 2026 – 31 Jan 2027",
   emails: ["ieeerasbattlearenafinance@gmail.com", "ieeerassliit@gmail.com"],
 } as const;
 
@@ -34,7 +34,7 @@ export type Milestone = {
 
 export const TIMELINE: Milestone[] = [
   {
-    date: "17 Dec 2026",
+    date: "19 Dec 2026",
     title: "Registration Open",
     body: "Lock in your team for the School or University category. Places are limited.",
     status: "next",
@@ -63,13 +63,22 @@ export type RegistrationStep = {
   step: number;
   title: string;
   body: string;
+  /** Optional label and value rows shown under the text, such as bank details. */
+  details?: { label: string; value: string }[];
 };
 
-/**
- * Shown on /register before a team picks its category (BA-17, FR-2, FR-5).
- * TODO: add the exact registration fee amount and payment/bank wording to step 3
- * once confirmed by the finance team. Do not invent numbers.
- */
+/** Registration fee. Only University teams pay; School teams enter free. */
+export const UNIVERSITY_REGISTRATION_FEE = "Rs. 2,500";
+
+/** Where University teams pay the registration fee (shown on /register, step 3). */
+export const PAYMENT_ACCOUNT = {
+  bank: "Commercial Bank",
+  branch: "Mount Lavinia",
+  accountName: "M.N.Nafees",
+  accountNumber: "8032482054",
+} as const;
+
+/** Shown on /register before a team picks its category (BA-17, FR-2, FR-5). */
 export const REGISTRATION_STEPS: RegistrationStep[] = [
   {
     step: 1,
@@ -83,13 +92,20 @@ export const REGISTRATION_STEPS: RegistrationStep[] = [
   },
   {
     step: 3,
-    title: "Make the payment",
-    body: "Complete the registration payment and upload the payment slip with your registration form. Fee amount and bank details will be confirmed by the finance team.",
+    title: "Make the payment (University teams)",
+    body: `University teams pay a registration fee of ${UNIVERSITY_REGISTRATION_FEE} to the bank account below. Take a photo of the payment slip and upload it in the slip upload section of the University registration form. There is no registration fee for School teams.`,
+    details: [
+      { label: "Registration fee", value: UNIVERSITY_REGISTRATION_FEE },
+      { label: "Bank", value: PAYMENT_ACCOUNT.bank },
+      { label: "Branch", value: PAYMENT_ACCOUNT.branch },
+      { label: "Account name", value: PAYMENT_ACCOUNT.accountName },
+      { label: "Account number", value: PAYMENT_ACCOUNT.accountNumber },
+    ],
   },
   {
     step: 4,
     title: "Get the approval email",
-    body: "Once organizers review your entry and payment slip, you will receive an approval email confirming your registration.",
+    body: "Once organizers review your entry (and, for University teams, your payment slip), you will receive an approval email confirming your registration.",
   },
 ];
 

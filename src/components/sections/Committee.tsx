@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { useGSAP, reveal } from "@/lib/gsap";
 import { COMMITTEE } from "@/lib/content";
+import TeamLeads from "./TeamLeads";
 
 export default function Committee() {
   const root = useRef<HTMLElement>(null);
@@ -78,6 +79,8 @@ export default function Committee() {
           Contact the committee
         </p>
       </div>
+
+      <TeamLeads />
     </section>
   );
 }
