@@ -122,7 +122,10 @@ export default function Footer() {
             © 2026–2027 IEEE RAS Student Branch Chapter of SLIIT
           </p>
           <p className="text-xs text-muted-grey">
-            Developed by IEEE Student Branch of SLIIT
+            <a href="/privacy" className="transition-colors hover:text-orange">
+              Privacy Policy
+            </a>
+            {" · "}Developed by IEEE Student Branch of SLIIT
           </p>
         </div>
       </div>
