@@ -5,7 +5,13 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import type { FormEvent, InputHTMLAttributes } from "react";
 import { Field, FormMessage, Honeypot, SubmitButton } from "@/components/ui/form";
 import { PAYMENT_ACCOUNT, UNIVERSITY_REGISTRATION_FEE } from "@/lib/content";
-import { MAX_SLIP_BYTES, SLIP_MESSAGES, SLIP_TYPES } from "@/lib/validation/payment-slip-rules";
+import {
+  MAX_SLIP_BYTES,
+  MAX_SLIP_PICK_BYTES,
+  SLIP_MESSAGES,
+  SLIP_TYPES,
+} from "@/lib/validation/payment-slip-rules";
+import { shrinkSlipImage } from "@/lib/validation/shrink-image";
 import LeaderEmail from "../LeaderEmail";
 import { registerUniversity } from "./actions";
 import { universityFieldValidation } from "./validation";
@@ -23,18 +29,35 @@ export default function UniversityRegistrationForm() {
   const submitted = useRef({ values, members, slipName: "" });
   const [slip, setSlip] = useState<{ name: string; preview: string } | null>(null);
   const [slipError, setSlipError] = useState<string | null>(null);
+  const [slipBusy, setSlipBusy] = useState(false);
+  const slipTurn = useRef(0);
 
   // Release the preview picture when it is replaced or the form goes away.
   useEffect(() => () => { if (slip) URL.revokeObjectURL(slip.preview); }, [slip]);
 
-  function chooseSlip(file: File | undefined) {
+  async function chooseSlip(input: HTMLInputElement) {
+    const picked = input.files?.[0];
+    const turn = ++slipTurn.current; // a newer choice cancels this one
     setSlip(null);
-    if (!file) return setSlipError(null);
+    setSlipBusy(false);
+    if (!picked) return setSlipError(null);
     // The server checks again; this only saves a wasted upload.
-    if (!(SLIP_TYPES as readonly string[]).includes(file.type)) return setSlipError(SLIP_MESSAGES.wrongType);
-    if (file.size > MAX_SLIP_BYTES) return setSlipError(SLIP_MESSAGES.tooLarge);
-    if (file.size === 0) return setSlipError(SLIP_MESSAGES.empty);
+    if (!(SLIP_TYPES as readonly string[]).includes(picked.type)) return setSlipError(SLIP_MESSAGES.wrongType);
+    if (picked.size === 0) return setSlipError(SLIP_MESSAGES.empty);
+    if (picked.size > MAX_SLIP_PICK_BYTES) return setSlipError(SLIP_MESSAGES.tooLarge);
     setSlipError(null);
+
+    // Large phone photos are made smaller here so they fit the upload limit.
+    setSlipBusy(true);
+    const file = await shrinkSlipImage(picked);
+    if (turn !== slipTurn.current) return;
+    setSlipBusy(false);
+    if (file.size > MAX_SLIP_BYTES) return setSlipError(SLIP_MESSAGES.tooLarge);
+    if (file !== picked) {
+      const files = new DataTransfer();
+      files.items.add(file);
+      input.files = files.files; // the form now sends the smaller picture
+    }
     setSlip({ name: file.name, preview: URL.createObjectURL(file) });
   }
 
@@ -44,6 +67,7 @@ export default function UniversityRegistrationForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (slipBusy) return setSlipError("Please wait a moment while the photo is prepared, then submit again.");
     const data = new FormData(event.currentTarget);
     submitted.current = { values, members, slipName: slip?.name ?? "" };
     setBlurErrors({});
@@ -175,14 +199,20 @@ export default function UniversityRegistrationForm() {
               type="file"
               required
               accept={SLIP_TYPES.join(",")}
-              onChange={(event) => chooseSlip(event.currentTarget.files?.[0])}
+              onChange={(event) => void chooseSlip(event.currentTarget)}
               aria-invalid={Boolean(slipError || (slip?.name === submitted.current.slipName && state.errors?.paymentSlip)) || undefined}
               aria-describedby="payment-slip-help payment-slip-error"
               className="block w-full min-h-11 text-sm text-light-grey file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-white/10 file:px-4 file:font-semibold file:text-off-white hover:file:bg-white/20"
             />
             <p id="payment-slip-help" className="mt-1.5 text-xs text-light-grey">
-              JPEG, PNG or WebP, up to 4 MB. Make sure the amount, date and account are readable.
+              JPEG, PNG or WebP. Large photos are made smaller automatically. Make sure the amount, date and
+              account are readable.
             </p>
+            {slipBusy && (
+              <p role="status" className="mt-1 text-sm text-light-grey">
+                Preparing your photo…
+              </p>
+            )}
             {(slipError || (slip && slip.name === submitted.current.slipName && state.errors?.paymentSlip)) && (
               <p id="payment-slip-error" className="mt-1 text-sm text-orange">
                 {slipError ?? state.errors?.paymentSlip?.[0]}
