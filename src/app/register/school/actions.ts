@@ -28,6 +28,7 @@ export async function registerSchool(
     schoolName: form.get("schoolName"),
     supervisorName: form.get("supervisorName"),
     supervisorPhone: form.get("supervisorPhone"),
+    supervisorEmail: form.get("supervisorEmail"),
     consentConfirmed: form.get("consentConfirmed") === "on",
   });
   if (!entry.success) return invalidEntry(entry.error);

@@ -59,6 +59,56 @@ export const TIMELINE: Milestone[] = [
   },
 ];
 
+export type RegistrationStep = {
+  step: number;
+  title: string;
+  body: string;
+  /** Optional label and value rows shown under the text, such as bank details. */
+  details?: { label: string; value: string }[];
+};
+
+/** Registration fee. Only University teams pay; School teams enter free. */
+export const UNIVERSITY_REGISTRATION_FEE = "Rs. 2,500";
+
+/** Where University teams pay the registration fee (shown on /register, step 3). */
+export const PAYMENT_ACCOUNT = {
+  bank: "Commercial Bank",
+  branch: "Mount Lavinia",
+  accountName: "M.N.Nafees",
+  accountNumber: "8032482054",
+} as const;
+
+/** Shown on /register before a team picks its category (BA-17, FR-2, FR-5). */
+export const REGISTRATION_STEPS: RegistrationStep[] = [
+  {
+    step: 1,
+    title: "Check eligibility",
+    body: "Review the School and University category requirements below to make sure your team and robot qualify.",
+  },
+  {
+    step: 2,
+    title: "Fill in the form",
+    body: "Choose your category and complete the registration form with your team details, members, and required contacts.",
+  },
+  {
+    step: 3,
+    title: "Make the payment (University teams)",
+    body: `University teams pay a registration fee of ${UNIVERSITY_REGISTRATION_FEE} to the bank account below. Take a photo of the payment slip and upload it in the slip upload section of the University registration form. There is no registration fee for School teams.`,
+    details: [
+      { label: "Registration fee", value: UNIVERSITY_REGISTRATION_FEE },
+      { label: "Bank", value: PAYMENT_ACCOUNT.bank },
+      { label: "Branch", value: PAYMENT_ACCOUNT.branch },
+      { label: "Account name", value: PAYMENT_ACCOUNT.accountName },
+      { label: "Account number", value: PAYMENT_ACCOUNT.accountNumber },
+    ],
+  },
+  {
+    step: 4,
+    title: "Get the approval email",
+    body: "Once organizers review your entry (and, for University teams, your payment slip), you will receive an approval email confirming your registration.",
+  },
+];
+
 export type Category = {
   id: "school" | "university";
   label: string;
@@ -87,7 +137,7 @@ export const CATEGORIES: Category[] = [
     body: "Bring your sharpest build and your sharpest strategy. The university bracket runs its own ladder to its own champion.",
     points: [
       "Open to enrolled undergraduates",
-      "University, faculty and student IDs collected at registration",
+      "University and student IDs collected at registration",
       "Valid student ID required at check-in",
       "Mini class: 1.5 kg or less",
     ],
@@ -250,7 +300,7 @@ export const HERO = {
     "A robotics combat event series by",
     "IEEE RAS Student Branch Chapter of SLIIT.",
   ],
-  primaryCta: { label: "Register for Mini Battle", href: "#register" },
+  primaryCta: { label: "Register for Mini Battle", href: "/register" },
   secondaryCta: { label: "Explore Competitions", href: "#categories" },
   /**
    * The robot fight, played frame by frame on a canvas as the visitor
@@ -267,3 +317,26 @@ export const HERO = {
     impactFrame: 32,
   },
 } as const;
+
+export type TeamLead = {
+  name: string;
+  role: "Lead" | "Co-Lead";
+  team: string;
+  photo: string;
+};
+
+export const TEAM_LEADS: readonly TeamLead[] = [
+  { name: "Nafees Nafar", role: "Lead", team: "Finance", photo: "/assets/teams/nafees-nafar.webp" },
+  { name: "Dumindu Kariyawasam", role: "Co-Lead", team: "Finance", photo: "/assets/teams/dumindu-kariyawasam.webp" },
+  { name: "Pabasara Kavishan", role: "Co-Lead", team: "Finance", photo: "/assets/teams/pabasara-kavishan.webp" },
+  { name: "Neluki Saseka", role: "Lead", team: "Secretary", photo: "/assets/teams/neluki-saseka.webp" },
+  { name: "Akasha Withanage", role: "Co-Lead", team: "Secretary", photo: "/assets/teams/akasha-withanage.webp" },
+  { name: "Lasindu Mihisara", role: "Lead", team: "Program and Event Handling", photo: "/assets/teams/lasindu-mihisara.webp" },
+  { name: "Thisasni Iddamalgoda", role: "Co-Lead", team: "Program and Event Handling", photo: "/assets/teams/thisasni-iddamalgoda.webp" },
+  { name: "Kaveesha Anujith", role: "Lead", team: "Logistics", photo: "/assets/teams/kaveesha-anujith.webp" },
+  { name: "Thimira Perera", role: "Co-Lead", team: "Logistics", photo: "/assets/teams/thimira-perera.webp" },
+  { name: "A. Sharvessh Alakaraj", role: "Lead", team: "Publicity", photo: "/assets/teams/sharvessh-alakaraj.webp" },
+  { name: "Jesuyaan Sivarasa", role: "Co-Lead", team: "Publicity", photo: "/assets/teams/jesuyaan-sivarasa.webp" },
+  { name: "Ashan Induranga", role: "Lead", team: "Design", photo: "/assets/teams/ashan-induranga.webp" },
+  { name: "Sahan Nethumina", role: "Co-Lead", team: "Design", photo: "/assets/teams/sahan-nethumina.webp" },
+];

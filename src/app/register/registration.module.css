@@ -290,3 +290,10 @@
     width: 100%;
   }
 }
+
+/* Browsers paint autofilled inputs light blue; keep them on the dark theme. */
+.form :global(input:-webkit-autofill) {
+  -webkit-text-fill-color: var(--off-white);
+  caret-color: var(--off-white);
+  box-shadow: 0 0 0 1000px #0c0d10 inset;
+}

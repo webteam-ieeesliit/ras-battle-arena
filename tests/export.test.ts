@@ -50,9 +50,9 @@ describe("CSV export escaping, per-member rows, phone text, and SLST dates (BA-0
       school_name: "Royal, College",
       supervisor_name: "A. Perera",
       supervisor_phone: "0700000000",
+      supervisor_email: "teacher@school.lk",
       consent_confirmed: true,
       university: null,
-      faculty: null,
       review_note: 'Verified "OK"',
       reviewed_by: "admin@example.com",
       reviewed_at: new Date("2026-12-13T05:00:00.000Z"),
@@ -60,8 +60,8 @@ describe("CSV export escaping, per-member rows, phone text, and SLST dates (BA-0
     };
 
     const rows: ExportMemberRow[] = [
-      { ...baseTeam, member_name: "Nimal Perera", member_age: 16, member_student_id: null },
-      { ...baseTeam, member_name: "Kasun Silva", member_age: 17, member_student_id: null },
+      { ...baseTeam, member_name: "Nimal Perera", member_phone: "0711111111", member_email: "nimal@school.lk", member_age: 16, member_student_id: null },
+      { ...baseTeam, member_name: "Kasun Silva", member_phone: "0722222222", member_email: "kasun@school.lk", member_age: 17, member_student_id: null },
     ];
 
     const csv = buildRegistrationsCsv(rows);
@@ -69,17 +69,17 @@ describe("CSV export escaping, per-member rows, phone text, and SLST dates (BA-0
 
     expect(lines).toHaveLength(3); // 1 header + 2 member rows
     expect(lines[0]).toContain('"Team Name","Category","Status"');
-    expect(lines[0]).toContain('"Member Name","Member Age","Student ID"');
+    expect(lines[0]).toContain('"Member Name","Member Phone","Member Email","Member Age","Student ID"');
 
     // Both member rows carry the team details, Excel-safe phone text, and SLST timestamps
     expect(lines[1]).toContain('"Iron Wolves","School","approved","coach@school.lk"');
     expect(lines[1]).toContain('"=""0700000000"""');
-    expect(lines[1]).toContain('"Nimal Perera","16",""');
+    expect(lines[1]).toContain('"Nimal Perera","=""0711111111""","nimal@school.lk","16",""');
     expect(lines[1]).toContain('"2026-12-13 00:30:00"');
     expect(lines[1]).toContain('"2026-12-13 10:30:00"');
 
     expect(lines[2]).toContain('"Iron Wolves","School","approved","coach@school.lk"');
-    expect(lines[2]).toContain('"Kasun Silva","17",""');
+    expect(lines[2]).toContain('"Kasun Silva","=""0722222222""","kasun@school.lk","17",""');
   });
 
   it("formats dates and filenames in Sri Lanka time (UTC+05:30, fix #6)", () => {

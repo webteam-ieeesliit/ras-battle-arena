@@ -62,7 +62,6 @@ export default function RegisterCta() {
         </div>
 
         <div className="rg-reveal sec-actions sec-actions--center mt-10">
-          {/* TODO: point at the real registration form once it exists. */}
           <a href="/register" className="btn-blade btn-blade--solid">
             Register Now
             <ArrowIcon />

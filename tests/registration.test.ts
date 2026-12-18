@@ -43,7 +43,6 @@ describe("registration validation", () => {
       teamName: "Torque",
       contactEmail: "team@uni.lk",
       university: "SLIIT",
-      faculty: "Computing",
       studentIds: ["ID1234"],
       members: [{ name: "Sanduni" }],
     };

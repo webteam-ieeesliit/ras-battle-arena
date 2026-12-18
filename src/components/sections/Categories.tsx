@@ -101,7 +101,7 @@ export default function Categories() {
             </ul>
 
             <div className="cat-stagger sec-actions mt-9">
-              <a href="#register" className="btn-blade btn-blade--solid">
+              <a href="/register" className="btn-blade btn-blade--solid">
                 Enter the {active.label} Bracket
                 <ArrowIcon />
               </a>

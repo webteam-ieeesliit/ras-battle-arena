@@ -9,6 +9,7 @@ import Categories from "@/components/sections/Categories";
 import Timeline from "@/components/sections/Timeline";
 import Sponsors from "@/components/sections/Sponsors";
 import Committee from "@/components/sections/Committee";
+import TeamLeads from "@/components/sections/TeamLeads";
 import RegisterCta from "@/components/sections/RegisterCta";
 
 /**
@@ -35,6 +36,7 @@ export default function HomePage() {
           ]}
         />
         <Committee />
+        <TeamLeads />
         <RegisterCta />
       </main>
       <Footer />
