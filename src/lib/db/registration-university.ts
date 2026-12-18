@@ -1,8 +1,13 @@
 import type { z } from "zod";
 import type { universityTeamEntry } from "@/app/register/university/validation";
+import type { PaymentSlip } from "@/lib/validation/payment-slip";
 import { transaction } from "./client";
 
-export async function saveUniversityTeam(entry: z.infer<typeof universityTeamEntry>): Promise<string | null> {
+/** Saves the team, its members and its payment slip together: all of it, or none. */
+export async function saveUniversityTeam(
+  entry: z.infer<typeof universityTeamEntry>,
+  slip: PaymentSlip
+): Promise<string | null> {
   return transaction(async (q) => {
     // The unique index handles concurrent inserts of normalized names.
     // Check legacy names too, which may still contain repeated spaces.
@@ -36,6 +41,12 @@ export async function saveUniversityTeam(entry: z.infer<typeof universityTeamEnt
          from rows from (jsonb_to_recordset($2::jsonb) as (name text, "studentId" text))
               with ordinality as member(name, "studentId", position)`,
       [team.id, JSON.stringify(entry.members)]
+    );
+
+    await q(
+      `insert into payment_slips (team_id, image, mime_type, size_bytes, sha256)
+       values ($1, $2, $3, $4, $5)`,
+      [team.id, slip.bytes, slip.mimeType, slip.sizeBytes, slip.sha256]
     );
     return team.id;
   });

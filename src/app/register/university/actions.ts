@@ -2,6 +2,7 @@
 
 import { getRegistrationWindow } from "@/lib/db/registration-school";
 import { saveUniversityTeam } from "@/lib/db/registration-university";
+import { readPaymentSlip } from "@/lib/validation/payment-slip";
 import { isBot } from "@/lib/security/honeypot";
 import { allowAttempt } from "@/lib/security/rate-limit";
 import {
@@ -24,7 +25,11 @@ export async function registerUniversity(
   }
 
   const entry = universityTeamEntry.safeParse(readUniversityFields(form));
-  if (!entry.success) return invalidEntry(entry.error);
+  // The slip is checked here, on the server, whatever the browser already checked.
+  const slip = await readPaymentSlip(form.get("paymentSlip"));
+  if (!entry.success || !slip.ok) {
+    return invalidEntry(entry.success ? null : entry.error, slip.ok ? {} : { paymentSlip: [slip.message] });
+  }
 
-  return submitEntry(() => saveUniversityTeam(entry.data));
+  return submitEntry(() => saveUniversityTeam(entry.data, slip.slip));
 }
