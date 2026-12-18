@@ -23,21 +23,30 @@ const logos: TeamLeadItem[] = TEAM_LEADS.map((person) => ({
   title: `${person.name}, ${person.team} ${person.role}`,
 }));
 
-function TeamLeadCard({ person }: { person: TeamLead }) {
+/**
+ * The same cut-corner square card the committee uses above, only smaller.
+ * The image rules use "!" because the loop styles every <img> with a fixed height.
+ */
+function TeamLeadCard({ person, className = "w-40" }: { person: TeamLead; className?: string }) {
   return (
-    <figure className="flex w-44 max-w-full flex-col items-center gap-3 text-center">
-      <Image
-        src={person.photo}
-        alt={person.name}
-        width={112}
-        height={112}
-        sizes="112px"
-        loading="lazy"
-        className="!h-28 !w-28 shrink-0 rounded-full !object-cover ring-1 ring-white/15"
-      />
-      <figcaption className="min-h-[4.75rem]">
-        <span className="block text-base font-semibold leading-tight text-off-white">{person.name}</span>
-        <span className="mt-1 block text-sm leading-tight text-light-grey">{person.team} · {person.role}</span>
+    <figure className={`panel panel--hover p-2 [--cut:10px] ${className}`}>
+      <div className="panel relative aspect-square w-full [--cut:8px]">
+        <Image
+          src={person.photo}
+          alt={person.name}
+          fill
+          sizes="160px"
+          loading="lazy"
+          className="!h-full !w-full !object-cover [clip-path:inherit]"
+        />
+      </div>
+      <figcaption className="mt-2.5 min-h-[3.4rem] text-left">
+        <span className="block font-title text-[0.8rem] font-extrabold italic leading-tight text-off-white">
+          {person.name}
+        </span>
+        <span className="label mt-1.5 block !text-[0.55rem] !leading-snug !tracking-[0.14em] !text-orange">
+          {person.team} · {person.role}
+        </span>
       </figcaption>
     </figure>
   );
@@ -93,18 +102,19 @@ export default function TeamLeads() {
   }, [reducedMotion, loadLoop]);
 
   return (
-    <section aria-labelledby="team-leads" className="sec overflow-hidden !pt-8">
+    // Sits inside the Organizing committee section, under the committee cards.
+    <div role="region" aria-labelledby="team-leads" className="mt-16 overflow-hidden">
       <div className="shell">
-        <div className="sec-head sec-head--center">
-          <h2 id="team-leads" className="sec-title">Team <em>leads</em></h2>
-        </div>
+        <h3 id="team-leads" className="sec-title text-center !text-[clamp(1.5rem,3.5vw,2.25rem)]">
+          Team <em>leads</em>
+        </h3>
       </div>
 
       {reducedMotion ? (
-        <ul className="shell mt-10 grid list-none grid-cols-2 justify-items-center gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="shell mt-8 grid list-none grid-cols-2 justify-items-center gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
           {TEAM_LEADS.map((person) => (
-            <li key={person.photo} className="min-w-0">
-              <TeamLeadCard person={person} />
+            <li key={person.photo} className="w-full min-w-0 max-w-[11rem]">
+              <TeamLeadCard person={person} className="w-full" />
             </li>
           ))}
         </ul>
@@ -114,7 +124,7 @@ export default function TeamLeads() {
           role="group"
           aria-labelledby="team-leads"
           tabIndex={0}
-          className="mt-10 min-h-[14.5rem] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange"
+          className="mt-8 min-h-[14.5rem] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange"
           onFocus={(event) => setHasKeyboardFocus(event.target.matches(":focus-visible"))}
           onPointerDown={() => setHasKeyboardFocus(false)}
           onBlur={(event) => {
@@ -127,7 +137,7 @@ export default function TeamLeads() {
               renderItem={renderLead}
               speed={hasKeyboardFocus ? 0 : 60}
               direction="left"
-              logoHeight={112}
+              logoHeight={160}
               gap={32}
               hoverSpeed={0}
               fadeOut
@@ -138,6 +148,6 @@ export default function TeamLeads() {
           ) : <StaticPreview />}
         </div>
       )}
-    </section>
+    </div>
   );
 }
