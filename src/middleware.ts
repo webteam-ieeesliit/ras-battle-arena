@@ -29,6 +29,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Static files and artwork carry no data and are skipped.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|assets/|hero-frames/).*)"],
+  // Static files and artwork carry no data and are skipped. That includes the
+  // site icons, so the admin portal shows the same favicon as the website.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|assets/|hero-frames/).*)"],
 };

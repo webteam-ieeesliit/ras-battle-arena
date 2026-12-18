@@ -63,6 +63,13 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
+  experimental: {
+    // Server actions accept 1 MB by default. The University form carries a payment
+    // slip photo of up to 4 MB (src/lib/validation/payment-slip.ts), and the form's
+    // other fields travel in the same request. Vercel itself stops bodies near 4.5 MB.
+    serverActions: { bodySizeLimit: "5mb" },
+  },
+
   images: {
     formats: ["image/avif", "image/webp"],
     // Optimised copies are cached for a month; the source files rarely change.
