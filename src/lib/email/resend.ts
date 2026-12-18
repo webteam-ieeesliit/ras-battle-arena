@@ -1,13 +1,10 @@
-/** The only place that talks to the email provider (Resend, over plain HTTPS). SERVER CODE ONLY. */
+/** Sends through Resend, over plain HTTPS. SERVER CODE ONLY. Chosen in ./send.ts. */
 import { EVENT } from "../content";
-
-export type SendResult = { sent: true; id: string } | { sent: false; reason: string };
-
-type Message = { to: string; subject: string; html: string; text: string; idempotencyKey: string };
+import type { Message, SendResult } from "./types";
 
 const TIMEOUT_MS = 8000;
 
-export async function sendEmail({ idempotencyKey, to, ...content }: Message): Promise<SendResult> {
+export async function sendWithResend({ idempotencyKey, to, ...content }: Message): Promise<SendResult> {
   const apiKey = process.env.EMAIL_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!apiKey || !from) {
