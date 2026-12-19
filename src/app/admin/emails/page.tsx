@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { z } from "zod";
 import { requireAdminPage } from "@/lib/auth/middleware";
-import { EMAIL_STATUSES, listEmails, type EmailStatus } from "@/lib/db/email-log";
+import { countSentLastHour, EMAIL_STATUSES, listEmails, type EmailStatus } from "@/lib/db/email-log";
+import { hourlyLimit } from "@/lib/email/limit";
 import type { TeamEmail } from "@/lib/email/notify";
 import ResendButton from "./ResendButton";
 
@@ -37,7 +38,8 @@ export default async function AdminEmailsPage({
   await requireAdminPage("admin");
 
   const selected = statusFilter.parse((await searchParams).status ?? null);
-  const emails = await listEmails(selected);
+  const [emails, sentLastHour] = await Promise.all([listEmails(selected), countSentLastHour()]);
+  const limit = hourlyLimit();
 
   return (
     <main className="mx-auto max-w-shell px-4 py-8 sm:px-6 sm:py-12">
@@ -45,6 +47,14 @@ export default async function AdminEmailsPage({
       <p className="mt-2 text-sm text-light-grey">
         The latest 200 team emails. Failed and queued emails can be sent again.
       </p>
+
+      {sentLastHour >= limit * 0.75 && (
+        <p role="alert" className="mt-4 rounded-lg border border-orange/50 bg-orange/10 p-3 text-sm text-off-white">
+          {sentLastHour} of {limit} emails allowed per hour were sent in the last hour.
+          {sentLastHour >= limit ? " Sending is paused until the hour passes." : " This is unusually high."} If you did
+          not expect this, open the Gmail Sent folder and check the account for unknown activity.
+        </p>
+      )}
 
       <nav aria-label="Filter by status" className="mt-6 flex flex-wrap gap-2">
         {[null, ...EMAIL_STATUSES].map((status) => (

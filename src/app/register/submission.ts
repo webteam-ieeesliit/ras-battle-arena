@@ -15,12 +15,17 @@ export const slowDown = {
 };
 export const unavailable = { message: "We couldn't submit your registration. Please try again." };
 
-export function invalidEntry(error: ZodError): FormState {
+/** Field errors from the zod check, plus any the form adds itself (e.g. the payment slip). */
+export function invalidEntry(
+  error: ZodError | null,
+  extra: Record<string, string[]> = {}
+): FormState {
   const errors: NonNullable<FormState["errors"]> = {};
-  for (const issue of error.issues) {
+  for (const issue of error?.issues ?? []) {
     const field = issue.path.join(".");
     (errors[field] ??= []).push(issue.message);
   }
+  for (const [field, messages] of Object.entries(extra)) (errors[field] ??= []).push(...messages);
   return { message: "Check the highlighted fields and submit again.", errors };
 }
 

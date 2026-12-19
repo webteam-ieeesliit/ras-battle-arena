@@ -12,7 +12,7 @@ values
   ('mini-battle', 'Mini Battle',
    'The first Battle Arena competition: a sumo battle in a circular ring.',
    '2027-02-08', 'SLIIT New Building, 14th Floor', 'upcoming',
-   '2026-12-19 06:00:00+05:30', '2027-01-31 23:59:59+05:30',
+   '2026-12-20 06:00:00+05:30', '2027-01-31 23:59:59+05:30',
    '{"format": "Sumo battle in a circular ring", "ring_diameter": null, "robot_size_weight": null}',
    1),
   -- No registration window: the final battle stays a "details coming soon" page
@@ -41,7 +41,7 @@ insert into schedule_items (competition_id, title, description, occurs_on, sort_
 select c.id, v.title, v.description, v.occurs_on::date, v.sort_order
   from competitions c
   join (values
-    ('mini-battle',  'Registration Open',  'Lock in your team for the School or University category. Places are limited.', '2026-12-19', 1),
+    ('mini-battle',  'Registration Open',  'Lock in your team for the School or University category. Places are limited.', '2026-12-20', 1),
     ('mini-battle',  'Registration Close', 'Final call. Brackets are drawn from the approved teams the moment entries close.', '2027-01-31', 2),
     ('mini-battle',  'Mini Battle',        'Sumo combat in a circular ring at SLIIT New Building, 14th Floor.', '2027-02-08', 3),
     ('final-battle', 'Final Battle',       'The headline event. Format and categories to be announced.', '2027-05-30', 4)

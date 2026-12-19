@@ -1,6 +1,7 @@
 /** Sends one email_log row and records what happened. SERVER CODE ONLY. */
-import { getOutgoingEmail, markFailed, markSent } from "@/lib/db/email-log";
-import { sendEmail } from "./resend";
+import { countSentLastHour, getOutgoingEmail, markFailed, markSent } from "@/lib/db/email-log";
+import { hourlyLimit, LIMIT_REASON } from "./limit";
+import { sendEmail } from "./send";
 import { buildEmail } from "./templates";
 
 export type Delivery = "sent" | "failed" | "already_sent" | "outdated" | "not_found";
@@ -14,6 +15,12 @@ export async function deliverEmail(id: string): Promise<Delivery> {
     (email.kind === "team_approved" && email.team_status !== "approved") ||
     (email.kind === "team_rejected" && email.team_status !== "rejected");
   if (decisionChanged || !email.contact_email) return "outdated";
+
+  const limit = hourlyLimit();
+  if ((await countSentLastHour()) >= limit) {
+    await markFailed(email.id, LIMIT_REASON(limit));
+    return "failed";
+  }
 
   const result = await sendEmail({
     to: email.contact_email,
