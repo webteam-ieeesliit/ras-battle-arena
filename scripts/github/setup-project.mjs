@@ -32,7 +32,7 @@ const LABELS = {
   blocked: "000000",
 };
 const MILESTONES = {
-  "Registration open": "2026-12-19T00:00:00Z",
+  "Registration open": "2026-12-20T00:00:00Z",
   "Mini Battle ready": "2027-01-31T00:00:00Z",
 };
 
