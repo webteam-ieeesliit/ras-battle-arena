@@ -115,7 +115,7 @@ export default function Sponsors() {
           <h3 className="font-title text-xl font-black uppercase italic tracking-[0.06em] text-off-white sm:text-2xl">
             Official partners
           </h3>
-          <div className="pt-grid mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="pt-grid mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {PARTNERS.map((partner) => (
               <div key={partner.name} className="pt-card">
                 {/* Light tile: the artwork is drawn for a light ground */}

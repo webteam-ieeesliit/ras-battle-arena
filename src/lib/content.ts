@@ -244,6 +244,13 @@ export const PARTNERS: Partner[] = [
     width: 700,
     height: 905,
   },
+  {
+    name: "MEU Labs",
+    role: "Official School Category Partner",
+    logo: "/assets/partners/meu-labs.webp",
+    width: 640,
+    height: 638,
+  },
 ];
 
 export type CommitteeMember = {
