@@ -103,15 +103,9 @@ export default function TeamLeads() {
 
   return (
     // Sits inside the Organizing committee section, under the committee cards.
-    <div role="region" aria-labelledby="team-leads" className="mt-16 overflow-hidden">
-      <div className="shell">
-        <h3 id="team-leads" className="sec-title text-center !text-[clamp(1.5rem,3.5vw,2.25rem)]">
-          Team <em>leads</em>
-        </h3>
-      </div>
-
+    <div role="region" aria-label="Team leads and co-leads" className="mt-14 overflow-hidden">
       {reducedMotion ? (
-        <ul className="shell mt-8 grid list-none grid-cols-2 justify-items-center gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
+        <ul className="shell grid list-none grid-cols-2 justify-items-center gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {TEAM_LEADS.map((person) => (
             <li key={person.photo} className="w-full min-w-0 max-w-[11rem]">
               <TeamLeadCard person={person} className="w-full" />
@@ -122,9 +116,9 @@ export default function TeamLeads() {
         <div
           ref={loopRegion}
           role="group"
-          aria-labelledby="team-leads"
+          aria-label="Team leads and co-leads"
           tabIndex={0}
-          className="mt-8 min-h-[14.5rem] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange"
+          className="min-h-[14.5rem] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange"
           onFocus={(event) => setHasKeyboardFocus(event.target.matches(":focus-visible"))}
           onPointerDown={() => setHasKeyboardFocus(false)}
           onBlur={(event) => {

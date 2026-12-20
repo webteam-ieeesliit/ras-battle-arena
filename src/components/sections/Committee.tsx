@@ -40,7 +40,10 @@ export default function Committee() {
           </p>
         </div>
 
-        <div data-allow-save className="cm-grid mt-14 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div
+          data-allow-save
+          className="cm-grid mx-auto mt-14 grid max-w-xs grid-cols-1 gap-4 sm:max-w-4xl sm:grid-cols-3 sm:gap-6"
+        >
           {COMMITTEE.map((member, i) => (
             <article key={`${member.role}-${i}`} className="cm-card panel panel--hover p-2 sm:p-3.5">
               <div className="panel aspect-[4/5] w-full [--cut:14px]">
@@ -49,7 +52,7 @@ export default function Committee() {
                     src={member.photo}
                     alt={member.name}
                     fill
-                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 90vw"
+                    sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 90vw"
                     className="object-cover [clip-path:inherit]"
                   />
                 ) : (
