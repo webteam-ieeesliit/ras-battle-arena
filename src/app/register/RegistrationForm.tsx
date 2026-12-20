@@ -82,7 +82,22 @@ export default function RegistrationForm({ action }: { action: Action }) {
           {state.ok ? "Registration received" : "Registration closed"}
         </h2>
         <FormMessage state={state} />
-        <Link href="/" className="text-light-grey underline hover:text-orange">Back to Battle Arena</Link>
+        {state.ok && state.whatsappUrl && (
+          <div className="space-y-3 rounded-lg border border-white/15 bg-white/5 p-4">
+            <p className="text-sm text-light-grey">
+              Join the WhatsApp group for updates and announcements.
+            </p>
+            <a
+              href={state.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-blade btn-blade--solid inline-flex w-full justify-center text-center max-sm:!whitespace-normal max-sm:!px-4 max-sm:!py-3 max-sm:!leading-snug sm:w-auto"
+            >
+              Join the participants&apos; WhatsApp group
+            </a>
+          </div>
+        )}
+        <Link href="/" className="block text-light-grey underline hover:text-orange">Back to Battle Arena</Link>
       </div>
     );
   }
