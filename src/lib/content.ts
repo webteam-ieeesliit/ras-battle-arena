@@ -256,12 +256,6 @@ export type CommitteeMember = {
 
 export const COMMITTEE: CommitteeMember[] = [
   {
-    name: "Sithum Ekanayaka",
-    role: "Event Coordinator",
-    photo: "/assets/committee/sithum.webp",
-    email: "sithumekanayaka@ieee.org",
-  },
-  {
     name: "Tharaka Thilakarathne",
     role: "Event Chair",
     photo: "/assets/committee/tharaka.webp",
@@ -274,10 +268,10 @@ export const COMMITTEE: CommitteeMember[] = [
     email: "lakithakeshan852004@gmail.com",
   },
   {
-    name: "Nafees Nafar",
-    role: "Finance Lead",
-    photo: "/assets/committee/nafees.webp",
-    email: "mnnafees2003colombo@gmail.com",
+    name: "Sithum Ekanayaka",
+    role: "Event Coordinator",
+    photo: "/assets/committee/sithum.webp",
+    email: "sithumekanayaka@ieee.org",
   },
 ];
 
@@ -326,17 +320,11 @@ export type TeamLead = {
 };
 
 export const TEAM_LEADS: readonly TeamLead[] = [
+  { name: "Neluki Saseka", role: "Lead", team: "Secretary", photo: "/assets/teams/neluki-saseka.webp" },
+  { name: "Akasha Withanage", role: "Co-Lead", team: "Secretary", photo: "/assets/teams/akasha-withanage.webp" },
   { name: "Nafees Nafar", role: "Lead", team: "Finance", photo: "/assets/teams/nafees-nafar.webp" },
   { name: "Dumindu Kariyawasam", role: "Co-Lead", team: "Finance", photo: "/assets/teams/dumindu-kariyawasam.webp" },
   { name: "Pabasara Kavishan", role: "Co-Lead", team: "Finance", photo: "/assets/teams/pabasara-kavishan.webp" },
-  { name: "Neluki Saseka", role: "Lead", team: "Secretary", photo: "/assets/teams/neluki-saseka.webp" },
-  { name: "Akasha Withanage", role: "Co-Lead", team: "Secretary", photo: "/assets/teams/akasha-withanage.webp" },
   { name: "Lasindu Mihisara", role: "Lead", team: "Program and Event Handling", photo: "/assets/teams/lasindu-mihisara.webp" },
   { name: "Thisasni Iddamalgoda", role: "Co-Lead", team: "Program and Event Handling", photo: "/assets/teams/thisasni-iddamalgoda.webp" },
-  { name: "Kaveesha Anujith", role: "Lead", team: "Logistics", photo: "/assets/teams/kaveesha-anujith.webp" },
-  { name: "Thimira Perera", role: "Co-Lead", team: "Logistics", photo: "/assets/teams/thimira-perera.webp" },
-  { name: "A. Sharvessh Alakaraj", role: "Lead", team: "Publicity", photo: "/assets/teams/sharvessh-alakaraj.webp" },
-  { name: "Jesuyaan Sivarasa", role: "Co-Lead", team: "Publicity", photo: "/assets/teams/jesuyaan-sivarasa.webp" },
-  { name: "Ashan Induranga", role: "Lead", team: "Design", photo: "/assets/teams/ashan-induranga.webp" },
-  { name: "Sahan Nethumina", role: "Co-Lead", team: "Design", photo: "/assets/teams/sahan-nethumina.webp" },
 ];
