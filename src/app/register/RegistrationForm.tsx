@@ -91,7 +91,7 @@ export default function RegistrationForm({ action }: { action: Action }) {
               href={state.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-blade btn-blade--solid inline-flex w-full justify-center text-center sm:w-auto"
+              className="btn-blade btn-blade--solid inline-flex w-full justify-center text-center max-sm:!whitespace-normal max-sm:!px-4 max-sm:!py-3 max-sm:!leading-snug sm:w-auto"
             >
               Join the participants&apos; WhatsApp group
             </a>
