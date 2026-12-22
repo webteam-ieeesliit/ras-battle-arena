@@ -1,19 +1,30 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState } from "react";
-import { Field, FormMessage, SubmitButton, type FormState } from "@/components/ui/form";
+import siteIcon from "@/app/icon.png";
+import { AdminField, AdminMessage, AdminSubmit } from "@/components/admin/forms";
+import type { FormState } from "@/components/ui/form";
 import { signIn } from "./actions";
 
 export default function AdminLoginPage() {
   const [state, action] = useActionState<FormState, FormData>(signIn, {});
 
   return (
-    <main className="grid min-h-screen place-items-center px-6 py-24">
-      <form action={action} className="card-bento w-full max-w-sm space-y-4 p-8">
-        <h1 className="font-display text-2xl text-off-white">Organizer sign in</h1>
-        <Field label="Email" name="email" type="email" required autoComplete="username" />
-        <Field label="Password" name="password" type="password" required autoComplete="current-password" />
-        <Field
+    <div className="adm-login">
+      <form action={action} className="adm-card adm-login-card adm-stack">
+        <div className="adm-brand">
+          <span className="adm-brand-mark" aria-hidden="true">
+            <Image src={siteIcon} alt="" width={34} height={34} priority />
+          </span>
+          <span className="adm-brand-text">
+            <span className="adm-brand-name">Battle Arena</span>
+            <span className="adm-brand-sub">Organizer sign in</span>
+          </span>
+        </div>
+        <AdminField label="Email" name="email" type="email" required autoComplete="username" />
+        <AdminField label="Password" name="password" type="password" required autoComplete="current-password" />
+        <AdminField
           label="Authenticator code"
           name="code"
           inputMode="numeric"
@@ -21,9 +32,9 @@ export default function AdminLoginPage() {
           maxLength={7}
           autoComplete="one-time-code"
         />
-        <FormMessage state={state} />
-        <SubmitButton>Sign in</SubmitButton>
+        <AdminMessage state={state} />
+        <AdminSubmit block>Sign in</AdminSubmit>
       </form>
-    </main>
+    </div>
   );
 }
