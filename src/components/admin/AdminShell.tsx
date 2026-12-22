@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import siteIcon from "@/app/icon.png";
 import Icon, { type IconName } from "./icons";
 import { THEME_COOKIE, NAV_COOKIE, type AdminTheme } from "./preferences";
 
@@ -88,7 +87,7 @@ export default function AdminShell({
         <aside className="adm-sidebar" aria-label="Admin navigation">
           <Link href="/admin" className="adm-brand" title="Battle Arena admin">
             <span className="adm-brand-mark" aria-hidden="true">
-              <Image src={siteIcon} alt="" width={34} height={34} priority />
+              <Image src="/icon.png" alt="" width={34} height={34} priority />
             </span>
             <span className="adm-brand-text">
               <span className="adm-brand-name">Battle Arena</span>

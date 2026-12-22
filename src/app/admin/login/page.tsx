@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useActionState } from "react";
-import siteIcon from "@/app/icon.png";
 import { AdminField, AdminMessage, AdminSubmit } from "@/components/admin/forms";
 import type { FormState } from "@/components/ui/form";
 import { signIn } from "./actions";
@@ -15,7 +14,7 @@ export default function AdminLoginPage() {
       <form action={action} className="adm-card adm-login-card adm-stack">
         <div className="adm-brand">
           <span className="adm-brand-mark" aria-hidden="true">
-            <Image src={siteIcon} alt="" width={34} height={34} priority />
+            <Image src="/icon.png" alt="" width={34} height={34} priority />
           </span>
           <span className="adm-brand-text">
             <span className="adm-brand-name">Battle Arena</span>
