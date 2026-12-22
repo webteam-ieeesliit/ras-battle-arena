@@ -40,6 +40,14 @@ export async function reviewTeamAction(
       if (result.reason === "not_found") {
         return { message: "That team could not be found." };
       }
+      if (result.reason === "payment_missing") {
+        return { message: "This team has no payment slip, so it cannot be approved yet." };
+      }
+      if (result.reason === "payment_unverified") {
+        return {
+          message: "The payment is not verified yet. Finance must verify the payment slip before this team can be approved.",
+        };
+      }
       if (result.reason === "in_match") {
         return {
           message: "Cannot reject this team because it is already scheduled in a match.",

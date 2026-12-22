@@ -5,13 +5,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import type { FormEvent, InputHTMLAttributes } from "react";
 import { Field, FormMessage, Honeypot, SubmitButton } from "@/components/ui/form";
 import { PAYMENT_ACCOUNT, UNIVERSITY_REGISTRATION_FEE } from "@/lib/content";
-import {
-  MAX_SLIP_BYTES,
-  MAX_SLIP_PICK_BYTES,
-  SLIP_MESSAGES,
-  SLIP_TYPES,
-} from "@/lib/validation/payment-slip-rules";
-import { shrinkSlipImage } from "@/lib/validation/shrink-image";
+import PaymentSlipField from "@/components/register/PaymentSlipField";
 import LeaderEmail from "../LeaderEmail";
 import { registerUniversity } from "./actions";
 import { universityFieldValidation } from "./validation";
@@ -26,61 +20,9 @@ export default function UniversityRegistrationForm() {
   const [members, setMembers] = useState([0]);
   const nextMember = useRef(1);
   const receipt = useRef<HTMLHeadingElement>(null);
-  const submitted = useRef({ values, members, slipName: "" });
-  const [slip, setSlip] = useState<{ name: string; file: File } | null>(null);
-  const [slipError, setSlipError] = useState<string | null>(null);
+  const submitted = useRef({ values, members });
   const [slipBusy, setSlipBusy] = useState(false);
-  const slipTurn = useRef(0);
-  const previewCanvas = useRef<HTMLCanvasElement>(null);
-
-  // The preview is painted onto a canvas, not shown through a URL, so no address
-  // made from the chosen file ever reaches the page's markup.
-  useEffect(() => {
-    const canvas = previewCanvas.current;
-    if (!slip || !canvas || typeof createImageBitmap !== "function") return;
-    let cancelled = false;
-    createImageBitmap(slip.file, { imageOrientation: "from-image" })
-      .then((bitmap) => {
-        const context = canvas.getContext("2d");
-        if (!cancelled && context) {
-          const scale = Math.min(1, 224 / bitmap.height, 448 / bitmap.width);
-          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        }
-        bitmap.close();
-      })
-      .catch(() => {}); // no preview is fine; the server still checks the file
-    return () => {
-      cancelled = true;
-    };
-  }, [slip]);
-
-  async function chooseSlip(input: HTMLInputElement) {
-    const picked = input.files?.[0];
-    const turn = ++slipTurn.current; // a newer choice cancels this one
-    setSlip(null);
-    setSlipBusy(false);
-    if (!picked) return setSlipError(null);
-    // The server checks again; this only saves a wasted upload.
-    if (!(SLIP_TYPES as readonly string[]).includes(picked.type)) return setSlipError(SLIP_MESSAGES.wrongType);
-    if (picked.size === 0) return setSlipError(SLIP_MESSAGES.empty);
-    if (picked.size > MAX_SLIP_PICK_BYTES) return setSlipError(SLIP_MESSAGES.tooLarge);
-    setSlipError(null);
-
-    // Large phone photos are made smaller here so they fit the upload limit.
-    setSlipBusy(true);
-    const file = await shrinkSlipImage(picked);
-    if (turn !== slipTurn.current) return;
-    setSlipBusy(false);
-    if (file.size > MAX_SLIP_BYTES) return setSlipError(SLIP_MESSAGES.tooLarge);
-    if (file !== picked) {
-      const files = new DataTransfer();
-      files.items.add(file);
-      input.files = files.files; // the form now sends the smaller picture
-    }
-    setSlip({ name: file.name, file });
-  }
+  const [slipNotice, setSlipNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (state.ok || state.closed) receipt.current?.focus();
@@ -88,9 +30,10 @@ export default function UniversityRegistrationForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (slipBusy) return setSlipError("Please wait a moment while the photo is prepared, then submit again.");
+    if (slipBusy) return setSlipNotice("Please wait a moment while the photo is prepared, then submit again.");
+    setSlipNotice(null);
     const data = new FormData(event.currentTarget);
-    submitted.current = { values, members, slipName: slip?.name ?? "" };
+    submitted.current = { values, members };
     setBlurErrors({});
     startTransition(() => submit(data));
   }
@@ -225,44 +168,12 @@ export default function UniversityRegistrationForm() {
             ))}
           </dl>
 
-          <div>
-            <label htmlFor="payment-slip" className="mb-1.5 block text-sm font-semibold text-off-white">
-              Payment slip photo
-            </label>
-            <input
-              id="payment-slip"
-              name="paymentSlip"
-              type="file"
-              required
-              accept={SLIP_TYPES.join(",")}
-              onChange={(event) => void chooseSlip(event.currentTarget)}
-              aria-invalid={Boolean(slipError || (slip?.name === submitted.current.slipName && state.errors?.paymentSlip)) || undefined}
-              aria-describedby="payment-slip-help payment-slip-error"
-              className="block w-full min-h-11 text-sm text-light-grey file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-white/10 file:px-4 file:font-semibold file:text-off-white hover:file:bg-white/20"
-            />
-            <p id="payment-slip-help" className="mt-1.5 text-xs text-light-grey">
-              JPEG, PNG or WebP (Max size 4MB). Make sure the amount, date and
-              account are readable.
-            </p>
-            {slipBusy && (
-              <p role="status" className="mt-1 text-sm text-light-grey">
-                Preparing your photo…
-              </p>
-            )}
-            {(slipError || (slip && slip.name === submitted.current.slipName && state.errors?.paymentSlip)) && (
-              <p id="payment-slip-error" className="mt-1 text-sm text-orange">
-                {slipError ?? state.errors?.paymentSlip?.[0]}
-              </p>
-            )}
-            {slip && (
-              <canvas
-                ref={previewCanvas}
-                role="img"
-                aria-label="Preview of the chosen payment slip"
-                className="mt-3 max-h-56 max-w-full rounded-lg border border-white/15"
-              />
-            )}
-          </div>
+          <PaymentSlipField
+            serverError={state.errors?.paymentSlip?.[0]}
+            submission={state}
+            notice={slipNotice}
+            onBusyChange={setSlipBusy}
+          />
         </section>
 
         <FormMessage state={state} />

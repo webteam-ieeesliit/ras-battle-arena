@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/auth/middleware";
 import { getTeamCounts, listCategories, listTeams } from "@/lib/db/admin-teams";
+import PaymentBadge from "../payments/PaymentBadge";
 import StatusBadge from "./StatusBadge";
 import {
   TEAM_STATUSES,
@@ -160,6 +161,11 @@ export default async function AdminTeamsPage({
                     </div>
                     <StatusBadge status={team.status} />
                   </div>
+                  {team.form_type === "university" && (
+                    <div className="mt-2">
+                      <PaymentBadge status={team.payment_status} />
+                    </div>
+                  )}
                   <div className="mt-3 flex items-center justify-between text-xs text-light-grey">
                     <span>
                       {team.member_count} {team.member_count === 1 ? "member" : "members"} ·{" "}
@@ -187,6 +193,7 @@ export default async function AdminTeamsPage({
                   <th className="px-5 py-3.5">School / University</th>
                   <th className="px-5 py-3.5">Members</th>
                   <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Payment</th>
                   <th className="px-5 py-3.5">Registered</th>
                   <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
@@ -206,6 +213,13 @@ export default async function AdminTeamsPage({
                       <td className="px-5 py-4 text-light-grey">{team.member_count}</td>
                       <td className="px-5 py-4">
                         <StatusBadge status={team.status} />
+                      </td>
+                      <td className="px-5 py-4">
+                        {team.form_type === "university" ? (
+                          <PaymentBadge status={team.payment_status} />
+                        ) : (
+                          <span className="text-xs text-light-grey">Not required</span>
+                        )}
                       </td>
                       <td className="px-5 py-4 text-light-grey">{formatDate(team.created_at)}</td>
                       <td className="px-5 py-4 text-right">

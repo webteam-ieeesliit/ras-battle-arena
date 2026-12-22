@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/auth/middleware";
 import { getTeamDetail } from "@/lib/db/admin-teams";
+import PaymentBadge from "../../payments/PaymentBadge";
 import ReviewForm from "../ReviewForm";
 import StatusBadge from "../StatusBadge";
 import { teamIdSchema } from "../validation";
@@ -203,6 +204,20 @@ export default async function AdminTeamDetailPage({
                   </div>
                 ) : null}
               </dl>
+            </section>
+          ) : null}
+
+          {team.form_type === "university" ? (
+            <section className="card-bento p-6">
+              <h2 className="font-display text-lg text-off-white">Payment</h2>
+              <div className="mt-3">
+                <PaymentBadge status={team.payment_status} />
+              </div>
+              <p className="mt-3 text-sm text-light-grey">
+                {team.payment_status === "verified"
+                  ? "Finance verified the payment. This team can be approved."
+                  : "This team can be approved only after finance verifies its payment slip."}
+              </p>
             </section>
           ) : null}
 

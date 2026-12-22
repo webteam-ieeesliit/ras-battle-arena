@@ -3,7 +3,8 @@ import StarButton from "@/components/ui/StarButton";
 import { hasRole, requireAdminPage } from "@/lib/auth/middleware";
 
 export default async function AdminHome() {
-  const session = await requireAdminPage();
+  // Every role may open the panel; each sees only the sections it may use.
+  const session = await requireAdminPage("finance");
 
   return (
     <main className="mx-auto max-w-shell px-6 py-12">

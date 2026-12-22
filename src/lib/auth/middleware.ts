@@ -9,15 +9,13 @@ import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { query } from "@/lib/db/client";
 import { ACCESS_HEADER, adminEnabled, checkAccess } from "@/lib/auth/portal";
+import { meets, type AdminRole, type Requirement } from "@/lib/auth/roles";
 import { readToken } from "@/lib/auth/token";
 
 export const SESSION_COOKIE = "ba_admin";
 
-export type AdminRole = "editor" | "admin" | "owner";
+export { PAYMENT_ROLES, type AdminRole, type Requirement } from "@/lib/auth/roles";
 export type AdminSession = { email: string; role: AdminRole };
-
-/** editor: site content. admin: also registrations and results. owner: everything. */
-const RANK: Record<AdminRole, number> = { editor: 1, admin: 2, owner: 3 };
 
 export async function getAdminSession(): Promise<AdminSession | null> {
   // Read the request before any check. This marks admin pages as per-request;
@@ -42,9 +40,9 @@ export async function getAdminSession(): Promise<AdminSession | null> {
 }
 
 /** For server actions and route handlers: throws when not allowed. */
-export async function requireAdmin(minimum: AdminRole = "editor"): Promise<AdminSession> {
+export async function requireAdmin(minimum: Requirement = "editor"): Promise<AdminSession> {
   const session = await getAdminSession();
-  if (!session || RANK[session.role] < RANK[minimum]) {
+  if (!session || !meets(session.role, minimum)) {
     throw new Error("Not authorised");
   }
   return session;
@@ -54,12 +52,11 @@ export async function requireAdmin(minimum: AdminRole = "editor"): Promise<Admin
  * For pages. On the admin portal a signed-out organizer goes to the sign-in
  * page; the website has no admin area, and a role too low gets a 404.
  */
-export async function requireAdminPage(minimum: AdminRole = "editor"): Promise<AdminSession> {
+export async function requireAdminPage(minimum: Requirement = "editor"): Promise<AdminSession> {
   const session = await getAdminSession();
   if (!session && adminEnabled()) redirect("/admin/login");
-  if (!session || RANK[session.role] < RANK[minimum]) notFound();
+  if (!session || !meets(session.role, minimum)) notFound();
   return session;
 }
 
-export const hasRole = (session: AdminSession, minimum: AdminRole) =>
-  RANK[session.role] >= RANK[minimum];
+export const hasRole = (session: AdminSession, minimum: Requirement) => meets(session.role, minimum);

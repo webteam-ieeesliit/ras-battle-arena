@@ -12,6 +12,7 @@ const KINDS: Record<TeamEmail, string> = {
   registration_received: "Registration received",
   team_approved: "Approved",
   team_rejected: "Rejected",
+  payment_rejected: "Payment slip rejected",
 };
 
 const STATUS_STYLES: Record<EmailStatus, string> = {
