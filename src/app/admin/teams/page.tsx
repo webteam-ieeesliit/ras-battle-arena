@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/auth/middleware";
 import { getTeamCounts, listCategories, listTeams } from "@/lib/db/admin-teams";
+import Icon from "@/components/admin/icons";
+import PageHeader from "@/components/admin/PageHeader";
+import PaymentBadge from "../payments/PaymentBadge";
 import StatusBadge from "./StatusBadge";
 import {
   TEAM_STATUSES,
@@ -24,7 +27,6 @@ function formatDate(date: Date): string {
     timeZone: "Asia/Colombo",
     day: "2-digit",
     month: "short",
-    year: "numeric",
   }).format(new Date(date));
 }
 
@@ -53,123 +55,109 @@ export default async function AdminTeamsPage({
     rejected: counts.rejected,
   };
 
+  const exportParams = new URLSearchParams();
+  if (selectedCategory) exportParams.set("category", selectedCategory);
+  if (selectedStatus) exportParams.set("status", selectedStatus);
+  const exportHref = `/admin/api/export-csv${exportParams.size ? `?${exportParams}` : ""}`;
+
   return (
-    <main className="mx-auto max-w-shell px-4 py-8 sm:px-6 sm:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl text-chrome">TEAM APPROVAL QUEUE</h1>
-          <p className="mt-2 text-sm text-light-grey">
-            Review registered teams, inspect member details, and approve or reject entries.
-          </p>
-        </div>
-        <p className="text-sm text-light-grey">
-          Showing <span className="font-semibold text-off-white">{teams.length}</span> of{" "}
-          <span className="font-semibold text-off-white">{counts.total}</span> teams
-        </p>
-      </div>
+    <div>
+      <PageHeader
+        eyebrow="Registrations"
+        title="Teams"
+        description="Review registered teams, inspect member details, and approve or reject entries."
+        actions={
+          <>
+            {/* A plain download link: the route checks the role and records the export. */}
+            <a href={exportHref} className="adm-btn">
+              <Icon name="export" size={16} />
+              Export CSV
+            </a>
+          </>
+        }
+      />
 
-      {/* Filters */}
-      <section aria-label="Filters" className="mt-6 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-light-grey">
-            Category:
-          </span>
-          <Link
-            href={buildFilterHref(null, selectedStatus)}
-            className={`rounded-full border px-3 py-1 text-sm font-medium transition ${
-              selectedCategory === null
-                ? "border-orange bg-orange/20 text-off-white"
-                : "border-white/15 bg-white/5 text-light-grey hover:border-white/30 hover:text-off-white"
-            }`}
-          >
-            All categories
-          </Link>
-          {categories.map((cat) => (
+      <section aria-label="Filters" className="adm-toolbar">
+        <div className="adm-actions">
+          <span className="adm-seg-label">Category</span>
+          <div className="adm-seg">
             <Link
-              key={cat.id}
-              href={buildFilterHref(cat.slug, selectedStatus)}
-              className={`rounded-full border px-3 py-1 text-sm font-medium transition ${
-                selectedCategory === cat.slug
-                  ? "border-orange bg-orange/20 text-off-white"
-                  : "border-white/15 bg-white/5 text-light-grey hover:border-white/30 hover:text-off-white"
-              }`}
+              href={buildFilterHref(null, selectedStatus)}
+              aria-current={selectedCategory === null ? "page" : undefined}
             >
-              {cat.name}
+              All
             </Link>
-          ))}
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={buildFilterHref(cat.slug, selectedStatus)}
+                aria-current={selectedCategory === cat.slug ? "page" : undefined}
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-light-grey">
-            Status:
-          </span>
-          <Link
-            href={buildFilterHref(selectedCategory, null)}
-            className={`rounded-full border px-3 py-1 text-sm font-medium transition ${
-              selectedStatus === null
-                ? "border-orange bg-orange/20 text-off-white"
-                : "border-white/15 bg-white/5 text-light-grey hover:border-white/30 hover:text-off-white"
-            }`}
-          >
-            All ({counts.total})
-          </Link>
-          {TEAM_STATUSES.map((st) => (
+        <div className="adm-actions">
+          <span className="adm-seg-label">Status</span>
+          <div className="adm-seg">
             <Link
-              key={st}
-              href={buildFilterHref(selectedCategory, st)}
-              className={`rounded-full border px-3 py-1 text-sm font-medium capitalize transition ${
-                selectedStatus === st
-                  ? "border-orange bg-orange/20 text-off-white"
-                  : "border-white/15 bg-white/5 text-light-grey hover:border-white/30 hover:text-off-white"
-              }`}
+              href={buildFilterHref(selectedCategory, null)}
+              aria-current={selectedStatus === null ? "page" : undefined}
             >
-              {st} ({statusCounts[st]})
+              All<span className="adm-count">{counts.total}</span>
             </Link>
-          ))}
+            {TEAM_STATUSES.map((st) => (
+              <Link
+                key={st}
+                href={buildFilterHref(selectedCategory, st)}
+                aria-current={selectedStatus === st ? "page" : undefined}
+              >
+                {st}
+                <span className="adm-count">{statusCounts[st]}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Queue list */}
       {teams.length === 0 ? (
-        <div className="card-bento mt-8 p-8 text-center">
-          <p className="text-base font-semibold text-off-white">No teams match these filters.</p>
-          <p className="mt-1 text-sm text-light-grey">
-            Try clearing a filter to see other registrations.
-          </p>
+        <div className="adm-card adm-empty">
+          <strong>No teams match these filters.</strong>
+          <span>Try clearing a filter to see other registrations.</span>
         </div>
       ) : (
         <>
-          {/* Mobile cards */}
-          <ul className="mt-6 space-y-3 md:hidden">
+          {/* Phone: one card per team */}
+          <ul className="adm-cards adm-only-mobile">
             {teams.map((team) => {
               const org = team.form_type === "school" ? team.school_name : team.university;
               return (
-                <li key={team.id} className="card-bento p-4">
-                  <div className="flex items-start justify-between gap-3">
+                <li key={team.id} className="adm-card adm-row-card">
+                  <div className="adm-row-card-top">
                     <div>
-                      <Link
-                        href={`/admin/teams/${team.id}`}
-                        className="text-base font-semibold text-off-white hover:text-orange"
-                      >
+                      <Link href={`/admin/teams/${team.id}`} className="adm-cell-strong">
                         {team.team_name}
                       </Link>
-                      <p className="mt-0.5 text-sm text-light-grey">
+                      <span className="adm-cell-sub">
                         {team.category_name}
                         {org ? ` · ${org}` : ""}
-                      </p>
+                      </span>
                     </div>
                     <StatusBadge status={team.status} />
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-xs text-light-grey">
+                  {team.form_type === "university" && (
+                    <div className="adm-row-card-meta">
+                      <span>Payment</span>
+                      <PaymentBadge status={team.payment_status} />
+                    </div>
+                  )}
+                  <div className="adm-row-card-meta">
                     <span>
-                      {team.member_count} {team.member_count === 1 ? "member" : "members"} ·{" "}
-                      {formatDate(team.created_at)}
+                      {team.member_count} {team.member_count === 1 ? "member" : "members"} · {formatDate(team.created_at)}
                     </span>
-                    <Link
-                      href={`/admin/teams/${team.id}`}
-                      className="font-semibold text-orange hover:underline"
-                    >
-                      Review →
+                    <Link href={`/admin/teams/${team.id}`} className="adm-btn adm-btn--sm">
+                      Review
                     </Link>
                   </div>
                 </li>
@@ -177,43 +165,47 @@ export default async function AdminTeamsPage({
             })}
           </ul>
 
-          {/* Desktop table */}
-          <div className="card-bento mt-6 hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-light-grey">
+          {/* Desktop: table */}
+          <div className="adm-table-wrap adm-hide-mobile">
+            <table className="adm-table">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3.5">Team</th>
-                  <th className="px-5 py-3.5">Category</th>
-                  <th className="px-5 py-3.5">School / University</th>
-                  <th className="px-5 py-3.5">Members</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Registered</th>
-                  <th className="px-5 py-3.5 text-right">Action</th>
+                  <th>Team</th>
+                  <th>Category</th>
+                  <th>School / University</th>
+                  <th>Status</th>
+                  <th>Payment</th>
+                  <th>Registered</th>
+                  <th className="adm-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody>
                 {teams.map((team) => {
                   const org = team.form_type === "school" ? team.school_name : team.university;
                   return (
-                    <tr key={team.id} className="hover:bg-white/[0.03]">
-                      <td className="px-5 py-4 font-semibold text-off-white">
-                        <Link href={`/admin/teams/${team.id}`} className="hover:text-orange">
-                          {team.team_name}
-                        </Link>
+                    <tr key={team.id}>
+                      <td className="adm-cell-strong">
+                        <Link href={`/admin/teams/${team.id}`}>{team.team_name}</Link>
+                        <span className="adm-cell-sub">
+                          {team.member_count} {team.member_count === 1 ? "member" : "members"}
+                        </span>
                       </td>
-                      <td className="px-5 py-4 text-light-grey">{team.category_name}</td>
-                      <td className="px-5 py-4 text-light-grey">{org ?? "—"}</td>
-                      <td className="px-5 py-4 text-light-grey">{team.member_count}</td>
-                      <td className="px-5 py-4">
+                      <td>{team.category_name}</td>
+                      <td>{org ?? "—"}</td>
+                      <td>
                         <StatusBadge status={team.status} />
                       </td>
-                      <td className="px-5 py-4 text-light-grey">{formatDate(team.created_at)}</td>
-                      <td className="px-5 py-4 text-right">
-                        <Link
-                          href={`/admin/teams/${team.id}`}
-                          className="font-semibold text-orange hover:underline"
-                        >
-                          Review →
+                      <td>
+                        {team.form_type === "university" ? (
+                          <PaymentBadge status={team.payment_status} />
+                        ) : (
+                          <span className="adm-muted">Not required</span>
+                        )}
+                      </td>
+                      <td>{formatDate(team.created_at)}</td>
+                      <td className="adm-right">
+                        <Link href={`/admin/teams/${team.id}`} className="adm-btn adm-btn--sm">
+                          Review
                         </Link>
                       </td>
                     </tr>
@@ -221,9 +213,12 @@ export default async function AdminTeamsPage({
                 })}
               </tbody>
             </table>
+            <div className="adm-table-foot">
+              Showing {teams.length} of {counts.total} teams
+            </div>
           </div>
         </>
       )}
-    </main>
+    </div>
   );
 }

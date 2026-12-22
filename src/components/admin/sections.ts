@@ -2,10 +2,11 @@
  * Every admin screen, listed once. All of them already exist as placeholders, so
  * a task fills in its own folder and never has to edit this file or the layout.
  */
-import type { AdminRole } from "@/lib/auth/middleware";
+import { PAYMENT_ROLES, type Requirement } from "@/lib/auth/roles";
 
-export const ADMIN_SECTIONS: { href: string; label: string; role: AdminRole; task: string }[] = [
+export const ADMIN_SECTIONS: { href: string; label: string; role: Requirement; task: string }[] = [
   { href: "/admin/teams", label: "Teams", role: "admin", task: "BA-04" },
+  { href: "/admin/payments", label: "Payments", role: PAYMENT_ROLES, task: "BA-19" },
   { href: "/admin/export", label: "Export", role: "admin", task: "BA-05" },
   { href: "/admin/emails", label: "Emails", role: "admin", task: "BA-03" },
   { href: "/admin/draw", label: "Draw", role: "admin", task: "BA-06" },

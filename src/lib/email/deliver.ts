@@ -1,5 +1,6 @@
 /** Sends one email_log row and records what happened. SERVER CODE ONLY. */
 import { countSentLastHour, getOutgoingEmail, markFailed, markSent } from "@/lib/db/email-log";
+import { issueReplacementToken } from "@/lib/db/payments";
 import { hourlyLimit, LIMIT_REASON } from "./limit";
 import { sendEmail } from "./send";
 import { buildEmail } from "./templates";
@@ -22,6 +23,22 @@ export async function deliverEmail(id: string): Promise<Delivery> {
     return "failed";
   }
 
+  let paymentNote: string | null = null;
+  let replaceUrl: string | undefined;
+  if (email.kind === "payment_rejected") {
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+    if (!siteUrl) {
+      await markFailed(email.id, "NEXT_PUBLIC_SITE_URL is not set, so the upload link cannot be made.");
+      return "failed";
+    }
+    // A fresh private link each time, so a resent email cancels the one sent before.
+    const link = await issueReplacementToken(email.team_id);
+    // No link when the slip is no longer rejected or its one replacement is already used.
+    if (!link) return "outdated";
+    paymentNote = link.note;
+    replaceUrl = `${siteUrl}/register/payment/${link.token}`;
+  }
+
   const result = await sendEmail({
     to: email.contact_email,
     // Per team and type, so the provider also drops a repeat sent at the same moment.
@@ -30,6 +47,8 @@ export async function deliverEmail(id: string): Promise<Delivery> {
       teamName: email.team_name,
       category: email.category_name,
       siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+      paymentNote,
+      replaceUrl,
     }),
   });
 

@@ -1,20 +1,23 @@
 import { requireAdminPage, type AdminRole } from "@/lib/auth/middleware";
+import PageHeader from "./PageHeader";
 
 /** Stand-in for a screen not built yet. Replace the whole page in your task. */
 export default async function Placeholder({
   title,
-  task,
   role,
 }: {
   title: string;
-  task: string;
+  /** The task number stays on the callers for the team; it is not shown to organizers. */
+  task?: string;
   role: AdminRole;
 }) {
   await requireAdminPage(role);
   return (
-    <main className="mx-auto max-w-shell px-6 py-12">
-      <h1 className="font-display text-3xl text-chrome">{title}</h1>
-      <p className="mt-4 text-light-grey">Not built yet. Task {task}.</p>
-    </main>
+    <div>
+      <PageHeader title={title} />
+      <div className="adm-card adm-empty">
+        <strong>Coming soon...</strong>
+      </div>
+    </div>
   );
 }

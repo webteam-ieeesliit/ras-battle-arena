@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { cookies } from "next/headers";
+import "@/styles/admin.css";
+import AdminShell from "@/components/admin/AdminShell";
+import { NAV_COOKIE, THEME_COOKIE, parseCollapsed, parseTheme } from "@/components/admin/preferences";
 import { ADMIN_SECTIONS } from "@/components/admin/sections";
 import { getAdminSession, hasRole } from "@/lib/auth/middleware";
 import { signOut } from "./login/actions";
@@ -10,28 +13,33 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await getAdminSession();
+  const [session, jar] = await Promise.all([getAdminSession(), cookies()]);
+  const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
+
+  // Signed out: only the themed page (the sign-in form), without the menu.
+  if (!session) {
+    return (
+      <div className="adm-root" data-theme={theme}>
+        {children}
+      </div>
+    );
+  }
+
+  const items = [
+    { href: "/admin", label: "Dashboard" },
+    ...ADMIN_SECTIONS.filter((s) => hasRole(session, s.role)).map((s) => ({ href: s.href, label: s.label })),
+  ];
 
   return (
-    <>
-      {session ? (
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-white/10 px-6 py-4 text-sm font-semibold text-light-grey">
-          <Link href="/admin" className="text-off-white">
-            Admin
-          </Link>
-          {ADMIN_SECTIONS.filter((s) => hasRole(session, s.role)).map((s) => (
-            <Link key={s.href} href={s.href} className="hover:text-orange">
-              {s.label}
-            </Link>
-          ))}
-          <form action={signOut} className="ml-auto">
-            <button type="submit" className="btn-blade btn-blade--ember">
-              Sign out
-            </button>
-          </form>
-        </nav>
-      ) : null}
+    <AdminShell
+      items={items}
+      email={session.email}
+      role={session.role}
+      initialTheme={theme}
+      initialCollapsed={parseCollapsed(jar.get(NAV_COOKIE)?.value)}
+      signOutAction={signOut}
+    >
       {children}
-    </>
+    </AdminShell>
   );
 }
