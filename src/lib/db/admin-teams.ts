@@ -31,6 +31,8 @@ export type TeamQueueItem = {
   created_at: Date;
   reviewed_at: Date | null;
   reviewed_by: string | null;
+  /** Null when the team has no slip (School teams do not pay). The status only, never the picture. */
+  payment_status: "pending" | "verified" | "rejected" | null;
 };
 
 export type TeamCounts = {
@@ -68,6 +70,7 @@ export type TeamDetail = {
   category_slug: string;
   category_name: string;
   form_type: "school" | "university";
+  payment_status: "pending" | "verified" | "rejected" | null;
   members: TeamMemberRow[];
 };
 
@@ -97,13 +100,15 @@ export async function listTeams(filter: {
             count(tm.id)::int as member_count,
             t.created_at,
             t.reviewed_at,
-            t.reviewed_by
+            t.reviewed_by,
+            ps.status as payment_status
        from teams t
        join categories cat on cat.id = t.category_id
        left join team_members tm on tm.team_id = t.id
+       left join payment_slips ps on ps.team_id = t.id
       where ($1::text is null or cat.slug = $1)
         and ($2::team_status is null or t.status = $2)
-      group by t.id, cat.slug, cat.name, cat.form_type
+      group by t.id, cat.slug, cat.name, cat.form_type, ps.status
       order by t.created_at desc, t.id desc`,
     [filter.categorySlug, filter.status]
   );
@@ -142,9 +147,11 @@ export async function getTeamDetail(teamId: string): Promise<TeamDetail | null> 
             t.created_at,
             cat.slug as category_slug,
             cat.name as category_name,
-            cat.form_type
+            cat.form_type,
+            ps.status as payment_status
        from teams t
        join categories cat on cat.id = t.category_id
+       left join payment_slips ps on ps.team_id = t.id
       where t.id = $1`,
     [teamId]
   );

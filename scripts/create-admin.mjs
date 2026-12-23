@@ -17,8 +17,8 @@ import { matchingStep, newSecret } from "../src/lib/auth/totp.mjs";
 
 const args = process.argv.slice(2);
 const [email, role = "admin"] = args.filter((arg) => !arg.startsWith("--"));
-if (!email?.includes("@") || !["owner", "admin", "editor"].includes(role)) {
-  console.error("Usage: npm run admin:create -- <email> [owner|admin|editor] [--2fa]");
+if (!email?.includes("@") || !["owner", "admin", "editor", "finance"].includes(role)) {
+  console.error("Usage: npm run admin:create -- <email> [owner|admin|editor|finance] [--2fa]");
   process.exit(1);
 }
 const url = process.env.DATABASE_URL;

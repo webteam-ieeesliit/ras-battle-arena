@@ -2,8 +2,12 @@ import type { ZodError } from "zod";
 import type { FormState } from "@/components/ui/form";
 import { isDuplicate, isRegistrationClosed } from "@/lib/db/errors";
 import { notifyTeam } from "@/lib/email/notify";
+import { getWhatsAppGroupUrl } from "@/lib/validation/whatsapp";
 
-export type RegistrationFormState = FormState & { closed?: boolean };
+export type RegistrationFormState = FormState & {
+  closed?: boolean;
+  whatsappUrl?: string;
+};
 
 export const closedRegistration: RegistrationFormState = {
   closed: true,
@@ -52,5 +56,10 @@ export async function submitEntry(save: () => Promise<string | null>): Promise<R
   } catch {
     console.warn("Could not queue a registration confirmation.");
   }
-  return { ok: true, message: "Your team registration was received and is awaiting organizer review." };
+  const whatsappUrl = getWhatsAppGroupUrl();
+  return {
+    ok: true,
+    message: "Your team registration was received and is awaiting organizer review.",
+    ...(whatsappUrl ? { whatsappUrl } : {}),
+  };
 }
