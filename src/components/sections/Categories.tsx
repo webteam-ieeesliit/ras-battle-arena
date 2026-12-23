@@ -56,6 +56,18 @@ export default function Categories() {
             Two categories, one arena. Check your division before entries close on 31 January
             2027.
           </p>
+          <p className="sec-lede mt-3">
+            The ring size, robot limits and match rules are all in the Mini Battle rulebook.
+          </p>
+          <div className="sec-actions sec-actions--center mt-6">
+            <a
+              href="/rulebook.pdf"
+              download="Battle-Arena-Mini-Battle-Rulebook.pdf"
+              className="btn-blade btn-blade--outline"
+            >
+              Download the rulebook (PDF)
+            </a>
+          </div>
         </div>
 
         {/* Category switch */}
