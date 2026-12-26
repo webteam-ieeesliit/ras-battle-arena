@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import StarButton from "@/components/ui/StarButton";
+import Link from "next/link";
+import Footer from "@/components/layout/Footer";
+import Nav from "@/components/layout/Nav";
 import { CATEGORIES } from "@/lib/content";
 import { getPublicBrackets } from "@/lib/db/public-bracket";
 import Bracket from "./Bracket";
@@ -21,30 +23,51 @@ export default async function BracketPage() {
   const result = await getPublicBrackets(categoryTabs.map((c) => c.id));
 
   return (
-    <main className="mx-auto max-w-shell overflow-x-clip px-4 py-20 sm:px-6 sm:py-28">
-      <p className="eyebrow">Mini Battle</p>
-      <h1 className="mt-4 font-display text-4xl text-chrome sm:text-5xl">BRACKETS</h1>
-      <p className="mt-5 max-w-xl text-light-grey">
-        Follow each category&apos;s rounds and published match winners. Refresh the page to see
-        newly published results.
-      </p>
+    <>
+      <Nav />
+      <main className="overflow-x-clip pt-24 sm:pt-28">
+        {/* Triggers Nav's solid bar state on sub-pages without a full-screen hero. */}
+        <div id="top" className="h-0" aria-hidden="true" />
+        <section className="sec !pt-10 sm:!pt-14">
+          <div className="shell">
+            <div className="sec-head sec-head--center">
+              <span className="sec-eyebrow">Mini Battle · 8 Feb 2027</span>
+              <h1 className="sec-title">
+                Tournament <em>brackets</em>
+              </h1>
+              <p className="sec-lede">
+                Follow each category&apos;s rounds and published match winners. Refresh the page to
+                see newly published results.
+              </p>
+            </div>
 
-      {result.ok ? (
-        <Bracket categories={categoryTabs} brackets={result.brackets} />
-      ) : (
-        <section className="card-bento mt-10 p-6 sm:p-8" role="status">
-          <h2 className="font-display text-xl uppercase text-off-white">
-            Brackets temporarily unavailable
-          </h2>
-          <p className="mt-3 text-sm text-light-grey">
-            We couldn&apos;t load the live brackets right now. Please refresh the page in a moment.
-          </p>
+            {result.ok ? (
+              <Bracket categories={categoryTabs} brackets={result.brackets} />
+            ) : (
+              <section
+                className="panel mx-auto mt-12 max-w-2xl p-6 text-center sm:p-10"
+                role="status"
+              >
+                <span className="tag">Temporarily unavailable</span>
+                <h2 className="sec-title sec-title--sm mt-5">
+                  Brackets <em>offline</em>
+                </h2>
+                <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-light-grey">
+                  We couldn&apos;t load the live brackets right now. Please refresh the page in a
+                  moment.
+                </p>
+              </section>
+            )}
+
+            <div className="sec-actions sec-actions--center mt-14">
+              <Link href="/" className="btn-blade btn-blade--outline">
+                ← Back to Battle Arena
+              </Link>
+            </div>
+          </div>
         </section>
-      )}
-
-      <StarButton href="/" className="mt-12">
-        Back to Battle Arena
-      </StarButton>
-    </main>
+      </main>
+      <Footer />
+    </>
   );
 }
