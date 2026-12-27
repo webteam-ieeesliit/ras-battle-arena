@@ -8,6 +8,7 @@ import {
   createScheduleItem,
   deleteScheduleItem,
   moveScheduleItem,
+  PAST_DATE_MESSAGE,
   setScheduleItemActive,
   updateScheduleItem,
 } from "@/lib/db/schedule-admin";
@@ -33,12 +34,15 @@ export async function saveItemAction(_state: FormState, form: FormData): Promise
   if (id && !id.success) return { message: GONE };
 
   try {
-    const found = await transaction(async (q) => {
-      if (id) return updateScheduleItem(q, session.email, id.data, parsed.data);
-      await createScheduleItem(q, session.email, parsed.data);
-      return true;
-    });
-    if (!found) return { message: GONE };
+    const result = await transaction((q) =>
+      id
+        ? updateScheduleItem(q, session.email, id.data, parsed.data)
+        : createScheduleItem(q, session.email, parsed.data)
+    );
+    if (result === "missing") return { message: GONE };
+    if (result === "past") {
+      return { message: "Please check the fields.", errors: { occursOn: [PAST_DATE_MESSAGE] } };
+    }
   } catch {
     return { message: FAILED };
   }

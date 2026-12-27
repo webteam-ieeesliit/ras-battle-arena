@@ -1,4 +1,4 @@
-/** Schedule editor queries (BA-34, FR-10). SERVER CODE ONLY. Pass q from transaction(). */
+
 import { audit } from "./audit";
 import type { Query } from "./client";
 
@@ -20,6 +20,13 @@ export type ScheduleInput = {
 
 const ENTITY = "schedule_items";
 
+export const PAST_DATE_MESSAGE = "Enter today's date or a later date";
+
+/** Today in Sri Lanka as YYYY-MM-DD, whatever time zone the server runs in. */
+export function todayInSriLanka(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(now);
+}
+
 export function listScheduleItems(q: Query): Promise<ScheduleItem[]> {
   return q<ScheduleItem>(
     `select id, competition_id, title, description, occurs_on::text as occurs_on, active
@@ -32,7 +39,8 @@ export function listCompetitionOptions(q: Query): Promise<{ id: string; name: st
   return q<{ id: string; name: string }>("select id, name from competitions order by sort_order");
 }
 
-export async function createScheduleItem(q: Query, actor: string, input: ScheduleInput): Promise<void> {
+export async function createScheduleItem(q: Query, actor: string, input: ScheduleInput): Promise<"saved" | "past"> {
+  if (input.occursOn < todayInSriLanka()) return "past";
   const [row] = await q<{ id: string }>(
     `insert into schedule_items (competition_id, title, description, occurs_on, sort_order)
      values ($1, $2, $3, $4, (select coalesce(max(sort_order), 0) + 1 from schedule_items))
@@ -40,19 +48,25 @@ export async function createScheduleItem(q: Query, actor: string, input: Schedul
     [input.competitionId, input.title, input.description, input.occursOn]
   );
   await audit(actor, "schedule.create", ENTITY, row.id, { ...input }, q);
+  return "saved";
 }
 
-export async function updateScheduleItem(q: Query, actor: string, id: string, input: ScheduleInput): Promise<boolean> {
-  const rows = await q(
+export async function updateScheduleItem(q: Query, actor: string, id: string, input: ScheduleInput): Promise<"saved" | "past" | "missing"> {
+  const [current] = await q<{ occurs_on: string }>(
+    "select occurs_on::text as occurs_on from schedule_items where id = $1 for update",
+    [id]
+  );
+  if (!current) return "missing";
+  // A date that is already saved may stay, but it cannot be changed to a past one.
+  if (input.occursOn !== current.occurs_on && input.occursOn < todayInSriLanka()) return "past";
+  await q(
     `update schedule_items
         set competition_id = $2, title = $3, description = $4, occurs_on = $5
-      where id = $1
-      returning id`,
+      where id = $1`,
     [id, input.competitionId, input.title, input.description, input.occursOn]
   );
-  if (rows.length === 0) return false;
   await audit(actor, "schedule.update", ENTITY, id, { ...input }, q);
-  return true;
+  return "saved";
 }
 
 export async function setScheduleItemActive(q: Query, actor: string, id: string, active: boolean): Promise<boolean> {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { AdminField, AdminMessage, AdminSubmit } from "@/components/admin/forms";
 import type { FormState } from "@/components/ui/form";
 import type { ScheduleItem } from "@/lib/db/schedule-admin";
@@ -11,8 +11,30 @@ type Competition = { id: string; name: string };
 
 export function ItemForm({ item, competitions }: { item?: ScheduleItem; competitions: Competition[] }) {
   const [state, action] = useActionState<FormState, FormData>(saveItemAction, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  // After a successful save, clear the "add" form, or close the "edit" panel
+  // once "Saved." has been visible for a moment. Errors leave both as they are.
+  useEffect(() => {
+    if (!state.ok) return;
+    if (!item) {
+      formRef.current?.reset();
+      return;
+    }
+    const timer = setTimeout(() => formRef.current?.closest("details")?.removeAttribute("open"), 1000);
+    return () => clearTimeout(timer);
+  }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <form action={action} className="adm-stack">
+    <form
+      ref={formRef}
+      action={action}
+      // Submitting this way stops React clearing the fields when the server refuses the date.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="adm-stack"
+    >
       {item && <input type="hidden" name="id" value={item.id} />}
       <AdminField label="Title" name="title" required maxLength={TITLE_MAX} defaultValue={item?.title} error={state.errors?.title} />
       <AdminField label="Date" name="occursOn" type="date" required defaultValue={item?.occurs_on} error={state.errors?.occursOn} />
