@@ -83,7 +83,7 @@ export async function saveSiteSetting(change: SiteSettingChange, actorEmail: str
         return identical ? "unchanged" : "unexpected_social_links";
       }
 
-      await audit(actorEmail, "site_settings.update", "site_settings", changed.key, undefined, q);
+      await audit(actorEmail, "site_settings.update", "site_settings", changed.key, { key: changed.key }, q);
       return "changed";
     });
   } catch {

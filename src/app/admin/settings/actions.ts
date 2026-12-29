@@ -39,16 +39,14 @@ export async function saveSiteSettingAction(_state: FormState, form: FormData): 
   for (const field of fields) {
     const entries = form.getAll(field);
     const isEmailList = field === "contact_emails";
-    if (entries.length === 0) {
-      errors[field] = [isEmailList
-        ? "Submit a contact email field. Leave it blank to clear the list."
-        : "Submit this field. Leave it blank to clear the value."];
+    if (!isEmailList && entries.length === 0) {
+      errors[field] = ["Submit this field. Leave it blank to clear the value."];
     } else if (!isEmailList && entries.length !== 1) {
       errors[field] = ["Submit only one value for this field."];
     } else if (!entries.every((entry) => typeof entry === "string")) {
       errors[field] = ["Submit this field as text."];
     } else {
-      values[field] = isEmailList ? entries.filter((email) => email.trim() !== "") : entries[0];
+      values[field] = isEmailList ? entries : entries[0];
     }
   }
   if (Object.keys(errors).length > 0) return validationError(errors);
