@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { useGSAP, reveal } from "@/lib/gsap";
-import CountdownTimer from "@/components/sections/CountdownTimer";
 import { EVENT } from "@/lib/content";
 import ArrowIcon from "@/components/ui/ArrowIcon";
 
@@ -28,15 +27,7 @@ export default function CountdownBand() {
   return (
     <section ref={root} className="cd-band relative">
       <div className="shell">
-        <div className="cd-reveal sec-head sec-head--center">
-          <span className="sec-eyebrow">Registration opens in</span>
-        </div>
-
-        <div className="cd-reveal mx-auto mt-7 max-w-3xl">
-          <CountdownTimer targetISO={EVENT.registrationOpensISO} />
-        </div>
-
-        <dl className="cd-reveal cd-facts mt-10">
+        <dl className="cd-reveal cd-facts">
           {KEY_DATES.map((d) => (
             <div key={d.label}>
               <dt className="label">{d.label}</dt>
